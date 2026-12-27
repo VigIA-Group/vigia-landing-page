@@ -1,211 +1,94 @@
 ---
-import CompanyDb from "../../database/company.json";
-import type { Company } from "../../models/Company";
+import { useContent } from "../../i18n";
 import { CONTACT_ROUTES } from "../../utils/path-builder/ContactRoutes";
 import { LANDING_ROUTES } from "../../utils/path-builder/LandingRoutes";
+import { PRICE_ROUTES } from "../../utils/path-builder/PriceRoutes";
+import Logo from "./Logo.astro";
+import SocialIcon from "./SocialIcon.astro";
 
-import LinedIn from "../../icons/LinkedIn.astro";
-import Instagram from "../../icons/Instagram.astro";
-import Tiktok from "../../icons/Tiktok.astro";
-import Facebook from "../../icons/Facebook.astro";
-
-const company = CompanyDb as Company;
-
-interface FooterLink {
-  title: string;
-  path?: string;
-}
-
+const { ui, company, services, href } = useContent(Astro.currentLocale);
 const currentYear = new Date().getFullYear();
-const socialMedia = company.socialMedia;
 
-const quickLinks = [
+const columns = [
   {
-    title: "Inicio",
-    path: LANDING_ROUTES.hero,
+    title: ui.footer.site,
+    links: [
+      { title: ui.footer.home, path: LANDING_ROUTES.hero },
+      { title: ui.nav.why, path: LANDING_ROUTES.whyToUse },
+      { title: ui.nav.pricing, path: PRICE_ROUTES.calculator },
+      { title: ui.footer.contact, path: CONTACT_ROUTES.form },
+    ],
   },
   {
-    title: "Servicios",
-    path: LANDING_ROUTES.services,
-  },
-  {
-    title: "¿Por qué VigIA?",
-    path: LANDING_ROUTES.whyToUse,
-  },
-  {
-    title: "Contáctanos",
-    path: CONTACT_ROUTES.form,
-  },
-];
-const mainServices: FooterLink[] = [
-  {
-    title: "Analítica de Personas",
-  },
-  {
-    title: "Detección de Intrusos",
-  },
-  {
-    title: "Visión en Tiempo Real",
-  },
-  {
-    title: "Integración Camaras sin Hardware Adicional",
+    title: ui.nav.services,
+    links: services.map(({ id, serviceName }) => ({
+      title: serviceName,
+      path: `/#${id}`,
+    })),
   },
 ];
-const capabilities: FooterLink[] = [
-  {
-    title: "Mapas de Calor",
-  },
-  {
-    title: "Alertas Instantáneas",
-  },
-  {
-    title: "Reportes Automatizados",
-  },
-  {
-    title: "Control de Aforos",
-  },
-  {
-    title: "Definición de Áreas",
-  },
-  {
-    title: "Análisis de Flujos",
-  },
-];
+const linkClass =
+  "inline-flex min-h-11 items-center gap-2.5 text-muted transition-colors duration-200 hover:text-text lg:min-h-9";
 ---
 
-<footer
-  class="relative z-10 pt-20 pb-10 px-6 bg-transparent overflow-hidden flex flex-col items-center border-t border-primary/10"
-  id="footer"
->
-  <div class="max-w-[1200px] w-full mx-auto">
-    <div
-      class="flex flex-col lg:flex-row justify-between gap-12 lg:gap-24 mb-20"
-    >
-      <div class="max-w-[320px]">
-        <a href="#hero" class="mb-5 block transition-opacity hover:opacity-80">
-          {
-            company.logos?.iconTitleRow ? (
-              <img
-                src={company.logos.iconTitleRow}
-                alt={`${company.name} logo`}
-                class="h-10 w-auto object-contain"
-              />
-            ) : (
-              <h3 class="font-bold text-3xl text-text uppercase tracking-tight">
-                {company.name || "VigIA"}
-              </h3>
-            )
-          }
-        </a>
-        <p class="text-[0.95rem] text-muted font-medium leading-relaxed">
-          {
-            company.shortDescription ||
-              "Transformamos cámaras de seguridad en sistemas de inteligencia activa."
-          }
+<footer id="footer" class="border-t border-border bg-background">
+  <div class="page-gutter mx-auto max-w-[90rem] pb-8 pt-14 md:pt-20">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-12">
+      <div class="col-span-2 flex flex-col gap-5 md:col-span-3 lg:col-span-5">
+        <Logo
+          alt={company.name}
+          width={240}
+          class="h-8 w-auto self-start"
+        />
+        <p class="max-w-sm leading-relaxed text-muted">
+          {company.shortDescription}
         </p>
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-12 w-full">
-        <div class="flex flex-col gap-5">
-          <h4 class="font-semibold text-base text-text">Enlaces Rápidos</h4>
-          <ul class="flex flex-col gap-3.5">
-            {
-              quickLinks.map((link) => (
+      {
+        columns.map((column) => (
+          <nav aria-label={column.title} class="lg:col-span-3 lg:last-of-type:col-span-2">
+            <h2 class="mb-2 font-semibold">{column.title}</h2>
+            <ul>
+              {column.links.map((link) => (
                 <li>
-                  <a
-                    href={link.path}
-                    class="text-[0.95rem] text-muted hover:text-text transition-colors"
-                  >
+                  <a href={href(link.path)} class={linkClass}>
                     {link.title}
                   </a>
                 </li>
-              ))
-            }
-          </ul>
-        </div>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
 
-        <div class="flex flex-col gap-5">
-          <h4 class="font-semibold text-base text-text">Servicios</h4>
-          <ul class="flex flex-col gap-3.5">
-            {
-              mainServices.map((service) => (
-                <li>
-                  {service.path ? (
-                    <a
-                      href={service.path}
-                      class="text-[0.95rem] text-muted hover:text-text transition-colors"
-                    >
-                      {service.title}
-                    </a>
-                  ) : (
-                    <span class="text-[0.95rem] text-muted block cursor-default">
-                      {service.title}
-                    </span>
-                  )}
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
-        <div class="flex flex-col gap-5">
-          <h4 class="font-semibold text-base text-text">Capacidades</h4>
-          <ul class="flex flex-col gap-3.5">
-            {
-              capabilities.map((cap) => (
-                <li>
-                  <span class="text-[0.95rem] text-muted block cursor-default">
-                    {cap.title}
-                  </span>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
-        <div class="flex flex-col gap-5">
-          <h4 class="font-semibold text-base text-text">Síguenos</h4>
-          <ul class="flex flex-col gap-3.5">
-            {
-              socialMedia?.map((social) => {
-                const nameLower = social.name.toLowerCase();
-                return (
-                  <li>
-                    <a
-                      href={social.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="text-[0.95rem] text-muted hover:text-text transition-colors capitalize flex items-center gap-2"
-                    >
-                      <span class="w-4 h-4 flex items-center justify-center">
-                        {nameLower === "linkedin" && <LinedIn />}
-                        {nameLower === "instagram" && <Instagram />}
-                        {nameLower === "tiktok" && <Tiktok />}
-                        {nameLower === "facebook" && <Facebook />}
-                      </span>
-                      {social.name}
-                    </a>
-                  </li>
-                );
-              })
-            }
-          </ul>
-        </div>
+      <div class="lg:col-span-2">
+        <h2 class="mb-2 font-semibold">{ui.footer.follow}</h2>
+        <ul>
+          {
+            company.socialMedia.map((social) => (
+              <li>
+                <a
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={linkClass}
+                >
+                  <SocialIcon name={social.icon} />
+                  {social.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </div>
 
     <div
-      class="flex flex-col md:flex-row justify-between items-center text-[0.85rem] text-muted mt-8 pt-8 border-t border-muted/10"
+      class="mt-14 flex flex-col gap-2 border-t border-border pt-6 text-sm text-muted md:flex-row md:justify-between"
     >
-      <p>
-        &copy; {currentYear}
-        {company.name || "VigIA"} Todos los derechos reservados.
-      </p>
-      <div class="mt-4 md:mt-0">
-        <p>
-          Diseñado con <span class="text-[var(--color-primary)]">♥</span> en 🇧🇴
-        </p>
-      </div>
+      <p>&copy; {currentYear} {company.name}. {ui.footer.rights}</p>
+      <p>{ui.footer.made}</p>
     </div>
   </div>
 </footer>

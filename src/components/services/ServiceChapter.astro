@@ -1,0 +1,111 @@
+---
+import { Image } from "astro:assets";
+import type { Service } from "../../models/Service";
+import { formatText } from "../../utils/formatText";
+import { getServiceImage } from "../../utils/serviceImages";
+import FeatureMedia from "./FeatureMedia.astro";
+
+interface Props {
+  service: Service;
+  mirrored?: boolean;
+}
+
+const { service, mirrored = false } = Astro.props;
+const { id } = service;
+---
+
+<article
+  id={id}
+  data-chapter
+  aria-labelledby={`${id}-title`}
+  class="relative scroll-mt-0"
+>
+  <!-- En escritorio la apertura es sticky: los módulos la cubren al subir -->
+  <header
+    data-scene
+    class="lg:sticky lg:top-0 lg:h-screen lg:min-h-[40rem] lg:[@media(height<40rem)]:static"
+  >
+    <div
+      class="page-gutter mx-auto grid h-full max-w-[90rem] grid-cols-12 items-center py-8 lg:grid-rows-1 lg:pb-14 lg:pt-24"
+    >
+      <div
+        data-opening="photo"
+        class:list={[
+          "relative col-span-12 row-start-1 aspect-[4/3] overflow-clip rounded-panel sm:aspect-[16/9] lg:col-span-9 lg:aspect-auto lg:h-full",
+          mirrored ? "lg:col-start-1" : "lg:col-start-4",
+        ]}
+      >
+        <Image
+          src={getServiceImage(service.image.src)}
+          alt={service.image.alt}
+          width={1280}
+          widths={[480, 828, 1280, 1800]}
+          sizes="(min-width: 64rem) 70vw, 92vw"
+          quality={68}
+          data-settle
+          class="absolute inset-0 size-full object-cover"
+        />
+      </div>
+      <!-- El texto monta sobre la foto y se mueve en su propio plano -->
+      <div
+        data-opening="text"
+        class:list={[
+          "relative z-10 col-span-12 row-start-2 mx-3 -mt-14 sm:mx-8 lg:col-span-5 lg:row-start-1 lg:mx-0 lg:mt-0",
+          mirrored ? "lg:col-start-8" : "lg:col-start-1",
+        ]}
+      >
+        <div
+          data-depth
+          style="--depth: 0px; --depth-sm: 26px"
+          class="flex flex-col gap-5 rounded-panel border border-border-strong bg-surface p-6 shadow-overlay md:gap-6 md:p-10"
+        >
+          <h2 id={`${id}-title`} class="text-chapter">{service.serviceName}</h2>
+          <p
+            class="text-lead text-muted"
+            set:html={formatText(service.description)}
+          />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div
+    class="relative z-20 bg-background lg:rounded-t-stage lg:border-t lg:border-border-strong"
+  >
+    <div
+      class="page-gutter mx-auto flex max-w-[90rem] flex-col gap-20 py-16 md:gap-28 md:py-24 lg:gap-44 lg:py-40"
+    >
+      {
+        service.features.map((feature, index) => (
+          <section
+            data-scene
+            class="grid items-center gap-8 md:gap-10 lg:grid-cols-12 lg:gap-16"
+          >
+            <div
+              data-depth
+              style="--depth: -56px; --depth-sm: 0px"
+              class:list={[
+                "flex flex-col gap-4 lg:col-span-5",
+                index % 2 === 1 && "lg:order-2",
+              ]}
+            >
+              <h3
+                class="text-heading"
+                set:html={formatText(feature.featureName)}
+              />
+              <p
+                class="max-w-prose text-base leading-relaxed text-muted md:text-lg md:leading-relaxed"
+                set:html={formatText(feature.description)}
+              />
+            </div>
+            <FeatureMedia
+              images={feature.images}
+              mirrored={index % 2 === 1}
+              class="lg:col-span-7"
+            />
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</article>

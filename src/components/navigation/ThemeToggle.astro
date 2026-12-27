@@ -1,0 +1,99 @@
+---
+interface Props {
+  label: string;
+}
+---
+
+<button
+  id="theme-toggle"
+  type="button"
+  aria-label={Astro.props.label}
+  aria-pressed="true"
+  class="flex size-11 cursor-pointer items-center justify-center rounded-control transition-colors duration-200 hover:text-muted"
+>
+  <svg viewBox="0 0 24 24" class="only-dark size-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M18.4 5.6l-1.1 1.1M6.7 17.3l-1.1 1.1"></path>
+  </svg>
+  <svg viewBox="0 0 24 24" class="only-light size-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
+  </svg>
+</button>
+
+<script>
+  type Theme = "light" | "dark";
+
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>("#theme-toggle")!;
+  const system = matchMedia("(prefers-color-scheme: light)");
+  const stillness = matchMedia("(prefers-reduced-motion: reduce)");
+  let switching = false;
+
+  const stored = () => {
+    try {
+      return localStorage.getItem("theme");
+    } catch {
+      return null;
+    }
+  };
+
+  const apply = (theme: Theme) => {
+    root.dataset.theme = theme;
+    button.setAttribute("aria-pressed", String(theme === "dark"));
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "light" ? "#ffffff" : "#050e1d");
+  };
+  apply(root.dataset.theme === "light" ? "light" : "dark");
+
+  // Mientras la persona no elija, el sitio sigue al sistema
+  system.addEventListener("change", () => {
+    if (!stored()) apply(system.matches ? "light" : "dark");
+  });
+
+  button.addEventListener("click", async () => {
+    if (switching) return;
+    const next: Theme = root.dataset.theme === "light" ? "dark" : "light";
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // Sin almacenamiento el cambio dura lo que dure la página
+    }
+
+    if (!document.startViewTransition || stillness.matches) {
+      apply(next);
+      return;
+    }
+
+    const box = button.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, innerWidth - x),
+      Math.max(y, innerHeight - y),
+    );
+    root.style.setProperty("--iris-x", `${x}px`);
+    root.style.setProperty("--iris-y", `${y}px`);
+
+    switching = true;
+    root.classList.add("theme-switching");
+    const transition = document.startViewTransition(() => apply(next));
+    try {
+      await transition.ready;
+      root.animate(
+        { "--iris": ["0px", `${radius + 8}px`] },
+        {
+          duration: 850,
+          easing: "cubic-bezier(0.5, 0, 0.2, 1)",
+          fill: "forwards",
+          pseudoElement: "::view-transition",
+        },
+      );
+    } catch {
+      // El navegador omitió la animación (pestaña oculta): el tema ya cambió
+    }
+    await transition.finished;
+    root.classList.remove("theme-switching");
+    switching = false;
+  });
+</script>

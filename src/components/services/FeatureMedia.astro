@@ -1,0 +1,106 @@
+---
+/**
+ * Imagen de un módulo en tres planos de profundidad: marco del fondo (lejos),
+ * captura principal (medio) y pantalla del teléfono (cerca).
+ */
+import { Image } from "astro:assets";
+import type { ServiceImage } from "../../models/Service";
+import { getServiceImage } from "../../utils/serviceImages";
+
+interface Props {
+  images: ServiceImage[];
+  mirrored?: boolean;
+  class?: string;
+}
+
+const { images, mirrored = false, class: className } = Astro.props;
+
+const resolved = images.map((image) => ({
+  ...image,
+  file: getServiceImage(image.src),
+}));
+const phone = resolved.find(({ file }) => file.height > file.width);
+const screen = resolved.find(({ file }) => file.width >= file.height);
+const isPair = Boolean(phone && screen);
+---
+
+<div class:list={["relative", isPair && "pb-10 lg:pb-16", className]}>
+  <div
+    data-depth
+    style="--depth: -70px; --depth-sm: -14px"
+    aria-hidden="true"
+    class:list={[
+      "absolute inset-y-6 w-3/4 rounded-panel border border-border-strong lg:-inset-y-8",
+      mirrored ? "-left-2 lg:-left-8" : "-right-2 lg:-right-8",
+    ]}
+  >
+  </div>
+
+  {
+    screen && (
+      <div
+        data-depth
+        style="--depth: 64px; --depth-sm: 14px"
+        class="relative overflow-clip rounded-panel border border-border bg-surface"
+      >
+        <Image
+          src={screen.file}
+          alt={screen.alt}
+          width={1000}
+          widths={[480, 828, 1200, 1600]}
+          sizes="(min-width: 64rem) 55vw, 92vw"
+          quality={72}
+          class="block h-auto w-full"
+        />
+      </div>
+    )
+  }
+
+  {
+    phone && isPair && (
+      <div
+        data-depth
+        style="--depth: 150px; --depth-sm: 44px"
+        class:list={[
+          "absolute bottom-0 w-[27%] overflow-clip rounded-overlay border border-border-strong bg-surface shadow-overlay lg:w-[25%]",
+          mirrored ? "right-3 lg:-right-6" : "left-3 lg:-left-6",
+        ]}
+      >
+        <Image
+          src={phone.file}
+          alt={phone.alt}
+          width={480}
+          widths={[240, 480]}
+          sizes="(min-width: 64rem) 15vw, 27vw"
+          quality={72}
+          class="block h-auto w-full"
+        />
+      </div>
+    )
+  }
+
+  {
+    phone && !isPair && (
+      <div
+        data-depth
+        style="--depth: 64px; --depth-sm: 14px"
+        class="relative aspect-[4/3] overflow-clip rounded-panel border border-border bg-surface"
+      >
+        <div
+          data-pan
+          class="absolute left-1/4 top-[8%] w-1/2 overflow-clip rounded-overlay border border-border-strong"
+        >
+          <Image
+            src={phone.file}
+            alt={phone.alt}
+            width={640}
+            widths={[320, 640, 828]}
+            sizes="(min-width: 64rem) 28vw, 46vw"
+            quality={72}
+            class="block h-auto w-full"
+          />
+        </div>
+      </div>
+    )
+  }
+</div>

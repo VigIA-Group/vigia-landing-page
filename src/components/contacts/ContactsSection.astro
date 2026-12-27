@@ -1,0 +1,54 @@
+---
+import { useContent } from "../../i18n";
+import ContactsForm from "./ContactsForm";
+
+interface Props {
+  /** h1 en la página de contacto, h2 dentro de la landing */
+  heading?: "h1" | "h2";
+}
+
+const { heading: Heading = "h2" } = Astro.props;
+const { ui, contact } = useContent(Astro.currentLocale);
+---
+
+<section
+  id="waitlist-section"
+  aria-labelledby="contact-title"
+  class="border-t border-border bg-background"
+>
+  <div
+    class:list={[
+      "page-gutter mx-auto grid max-w-[90rem] gap-10 pb-16 md:pb-24 lg:grid-cols-12 lg:gap-16 lg:pb-32",
+      Heading === "h1" ? "pt-28 lg:pt-40" : "pt-16 md:pt-24 lg:pt-32",
+    ]}
+  >
+    <div class="flex flex-col gap-6 lg:col-span-6">
+      <Heading id="contact-title" class="text-chapter">
+        {contact.title}
+      </Heading>
+      <p class="max-w-xl text-lead text-muted">
+        {contact.description}
+      </p>
+      <ul class="mt-2 flex flex-col gap-4">
+        {
+          contact.benefits.map((benefit) => (
+            <li class="flex items-start gap-3">
+              <svg viewBox="0 0 24 24" class="mt-0.5 size-5 shrink-0 text-accent" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+              <span class="leading-relaxed">{benefit}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="lg:col-span-5 lg:col-start-8">
+      <ContactsForm
+        client:visible={{ rootMargin: "400px" }}
+        callAction={contact.call_to_action}
+        t={ui.form}
+      />
+    </div>
+  </div>
+</section>

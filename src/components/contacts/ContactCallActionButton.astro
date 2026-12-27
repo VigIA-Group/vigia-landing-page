@@ -1,29 +1,20 @@
 ---
+import { useContent } from "../../i18n";
 import { CONTACT_ROUTES } from "../../utils/path-builder/ContactRoutes";
 
 interface Props {
-  size?: "sm" | "md" | "lg";
   redirectionLink?: string;
+  class?: string;
 }
 
-const { size = "md", redirectionLink = CONTACT_ROUTES.form } = Astro.props;
-
-const sizeClasses = {
-  sm: "px-3.5 py-0.5 text-xs",
-  md: "px-5 py-1 text-sm",
-  lg: "px-6 py-2 text-base",
-};
+const { redirectionLink = CONTACT_ROUTES.form, class: className } = Astro.props;
+const { contact, href } = useContent(Astro.currentLocale);
 ---
 
 <a
-  href={redirectionLink}
-  id="go-to-register"
-  class={`cta-gradient inline-flex items-center rounded-full font-semibold tracking-wide
-    text-white shadow-lg transition-all duration-300
-    hover:scale-[1.02] hover:shadow-xl
-    active:scale-[0.98]
-    flex-shrink-0
-    ${sizeClasses[size]}`}
+  href={href(redirectionLink)}
+  data-track-demo
+  class:list={["btn btn-primary", className]}
 >
-  Agendar Demo
+  {contact.call_to_action}
 </a>

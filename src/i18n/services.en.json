@@ -1,0 +1,117 @@
+[
+  {
+    "serviceName": "People Analytics",
+    "description": "Do you really know how people move through your business?[/line-break]Our AI turns what used to be invisible into clear information about how your customers behave, so you can [bold][primary-color]make decisions based on facts, not guesses[/primary-color][/bold].",
+    "imageAlt": "People on escalators, each one marked with a VigIA detection box",
+    "features": [
+      {
+        "featureName": "Heat Maps",
+        "description": "Find out which areas of your business draw the most people and which go unnoticed.[/line-break]With that information [bold][primary-color]you know where to place products, promotions and staff[/primary-color][/bold] to sell more, without guessing.",
+        "imageAlts": [
+          "Shopping mall with a heat map highlighting the busiest areas"
+        ]
+      },
+      {
+        "featureName": "[bold][primary-color]Real-Time[/primary-color][/bold] Camera View",
+        "description": "See what is happening in your business the moment it happens, without leaving where you are.[/line-break]That way you can [bold][primary-color]manage occupancy and react instantly[/primary-color][/bold] to any situation.",
+        "imageAlts": [
+          "VigIA mobile app with the camera list and people counts",
+          "VigIA web dashboard with six live cameras and their counts"
+        ]
+      },
+      {
+        "featureName": "Automated Reports",
+        "description": "No more reviewing footage or taking notes by hand.[/line-break]Automatically get [bold][primary-color]a simple summary of the most important things that happened in your business[/primary-color][/bold] in your inbox, ready to read in minutes.",
+        "imageAlts": [
+          "VigIA mobile app with the hourly traffic report",
+          "VigIA web dashboard with traffic charts and report alerts"
+        ]
+      }
+    ]
+  },
+  {
+    "serviceName": "Smart Production",
+    "description": "Do you really know how much is being produced, and at what pace?[/line-break]Use the cameras in your plant to measure and supervise processes in real time, so you [bold][primary-color]have full visibility of your line without relying on manual counts[/primary-color][/bold].",
+    "imageAlt": "Conveyor belt with bottles, cartons and boxes identified by VigIA",
+    "features": [
+      {
+        "featureName": "Automatic Production Counting",
+        "description": "Stop assigning staff to manual counting. The AI automatically counts units, boxes or bottles per shift.[/line-break]You [bold][primary-color]save hours of operational work and measure exactly against your daily target[/primary-color][/bold].",
+        "imageAlts": [
+          "Automatic barcode reading on a production line"
+        ]
+      },
+      {
+        "featureName": "Flow and Downtime Control",
+        "description": "Find the exact moment a line stops or products start to pile up.[/line-break]React within minutes to [bold][primary-color]clear bottlenecks and keep your operation at peak efficiency[/primary-color][/bold].",
+        "imageAlts": [
+          "VigIA mobile app with indicators and an hourly activity curve"
+        ]
+      },
+      {
+        "featureName": "Visual Anomaly Detection",
+        "description": "Monitor your products for visual defects in labels, packaging or positioning.[/line-break]Spot irregularities quickly and [bold][primary-color]make sure everything leaving the factory meets your quality standard[/primary-color][/bold].",
+        "imageAlts": [
+          "Comparison of three rims: normal, scratched and with paint damage"
+        ]
+      }
+    ]
+  },
+  {
+    "serviceName": "Smart Operations",
+    "description": "Are your processes followed correctly when you are not watching?[/line-break]Automatically supervise compliance with protocols and work standards, so you can [bold][primary-color]guarantee operational excellence at every plant or branch[/primary-color][/bold].",
+    "imageAlt": "Plant crew with helmets, respirators, vests and boots identified by VigIA",
+    "features": [
+      {
+        "featureName": "Consolidated Operations Score",
+        "description": "Bring opening punctuality, rule compliance and supervision together in a single dashboard.[/line-break]With this indicator, [bold][primary-color]you audit the real performance of all your branches live and from one place[/primary-color][/bold].",
+        "imageAlts": [
+          "VigIA mobile app with the summary of a branch's indicators"
+        ]
+      },
+      {
+        "featureName": "PPE Control by Zone",
+        "description": "Automatically verify the correct use of helmets, vests or gloves depending on the specific area.[/line-break]Reduce accidents and [bold][primary-color]make sure your team works protected under industrial regulations[/primary-color][/bold].",
+        "imageAlts": [
+          "Kitchen camera checking which people are wearing a hair cap"
+        ]
+      },
+      {
+        "featureName": "Workstation and Service Supervision",
+        "description": "Detect an empty checkout with customers waiting, or improper phone use during working hours.[/line-break]Improve your service right away and [bold][primary-color]avoid losing sales to staff oversights[/primary-color][/bold].",
+        "imageAlts": [
+          "Checkout camera flagging an empty station with customers waiting"
+        ]
+      }
+    ]
+  },
+  {
+    "serviceName": "Smart Security",
+    "description": "What if you could learn about a threat before it becomes a problem?[/line-break]Our AI is not just a camera: it analyzes video in real time so you can [bold][primary-color]act quickly and efficiently support your security staff[/primary-color][/bold].",
+    "imageAlt": "Warehouse aisle with a restricted zone and a person detected in red",
+    "features": [
+      {
+        "featureName": "Restricted Zones and Intrusion",
+        "description": "You decide which areas matter and at what times nobody should have access.[/line-break]By focusing only on critical zones, the AI alerts you [bold][primary-color]only when there is a real threat[/primary-color][/bold], reducing false alarms.",
+        "imageAlts": [
+          "Drawing a surveillance zone over a camera image"
+        ]
+      },
+      {
+        "featureName": "[bold][primary-color]Real-Time[/primary-color][/bold] Alerts",
+        "description": "As soon as someone crosses a line without authorization, you get a notification on your phone with an image of the incident.[/line-break]That way you can [bold][primary-color]escalate the problem immediately, wherever you are[/primary-color][/bold].",
+        "imageAlts": [
+          "VigIA mobile app with the details of an unauthorized access alert",
+          "Hooded person detected crossing a line in a parking lot"
+        ]
+      },
+      {
+        "featureName": "Tampering Protection",
+        "description": "If someone tries to cover, turn or block the signal of one of your cameras, the system raises an instant alert.[/line-break]Make sure the eyes of your business [bold][primary-color]never stop working without you knowing[/primary-color][/bold].",
+        "imageAlts": [
+          "VigIA dashboard checking the status of several cameras at once"
+        ]
+      }
+    ]
+  }
+]

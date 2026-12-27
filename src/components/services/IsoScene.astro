@@ -1,0 +1,323 @@
+---
+/**
+ * Ilustración isométrica de cada razón. Los colores salen de los tokens y las
+ * animaciones solo corren con la escena en pantalla (ver script).
+ */
+import { getImage } from "astro:assets";
+import isotipo from "../../assets/logos/dark/isotipo.png";
+import { cylinder, onFloor, path, project, shape, slab } from "../../utils/iso";
+
+interface Props {
+  name: string;
+  /** Etiqueta de la caja de detección */
+  tag: string;
+  class?: string;
+}
+
+const { name, tag, class: className } = Astro.props;
+
+const floor =
+  slab({ at: [-110, -110, -12], size: [220, 220, 12], r: 18, tone: "floor" }) +
+  [-66, -22, 22, 66]
+    .map(
+      (n) =>
+        shape([[n, -110], [n, 110]], "iso-grid", false) +
+        shape([[-110, n], [110, n]], "iso-grid", false),
+    )
+    .join("");
+
+const shadow = (x: number, y: number, r: number) =>
+  onFloor(x, y, 0, `<circle class="iso-shadow" r="${r}"/>`);
+
+/* Cámara tipo bala que mira hacia +x */
+const bullet = (x: number, y: number, z: number, k = 1) =>
+  slab({
+    at: [x - 24 * k, y - 10 * k, z],
+    size: [48 * k, 20 * k, 20 * k],
+    r: 4 * k,
+    tone: "light",
+  }) +
+  `<g transform="translate(${project([x + 24 * k, y, z + 10 * k])}) matrix(-.866 .5 0 -1 0 0)"><circle class="iso-lens" r="${7 * k}"/><circle class="iso-glint" r="${2.6 * k}"/></g>`;
+
+/* 1. Una cámara común que empieza a reconocer lo que ve */
+const person = (x: number, y: number, delay: number) => {
+  const [r, h] = [17, 60];
+  const box = (z: number): [number, number, number][] => [
+    [x - r, y - r, z],
+    [x + r, y - r, z],
+    [x + r, y + r, z],
+    [x - r, y + r, z],
+  ];
+  const [low, high] = [box(0), box(h)];
+  const edge = (i: number) => path([low[i], high[i]], false);
+  return `
+    ${shadow(x, y, 13)}
+    <g class="iso-detect" style="--delay:${delay}s">
+      ${shape(low, "iso-wire soft")}
+      <path class="iso-wire" d="${edge(0)}"/>
+    </g>
+    <g transform="translate(${project([x, y, 0])})">
+      <path class="iso-body" d="M-10 -1V-25a10 10 0 0 1 20 0V-1a10 5.5 0 0 1-20 0Z"/>
+      <circle class="iso-head" cy="-44" r="8"/>
+    </g>
+    <g class="iso-detect" style="--delay:${delay}s">
+      <path class="iso-wire" d="${edge(1)}${edge(2)}${edge(3)}${path(high)}"/>
+      <g transform="translate(${project([x - r, y + r, h])})">
+        <rect class="iso-tag" x="-2" y="-31" width="50" height="16" rx="4"/>
+        <text class="iso-tag-text" x="23" y="-19.5">${tag}</text>
+      </g>
+    </g>`;
+};
+
+const lens: [number, number, number] = [-36, 0, 122];
+const view: [number, number, number][] = [
+  [-22, -34, 0],
+  [98, -84, 0],
+  [98, 84, 0],
+  [-22, 34, 0],
+];
+const camera = `
+  ${floor}
+  <clipPath id="iso-view"><path d="${path(view)}"/></clipPath>
+  ${shape(view, "iso-view")}
+  <g clip-path="url(#iso-view)">${shape([[-22, -90], [-22, 90]], "iso-scan", false)}</g>
+  ${shadow(-80, 0, 16)}
+  ${cylinder(-80, 0, 0, 13, 5, "light")}
+  ${cylinder(-80, 0, 5, 4, 107, "light")}
+  ${shape([lens, view[0], view[1]], "iso-ray")}
+  ${person(24, -34, 0.9)}
+  ${person(62, 30, 1.5)}
+  ${shape([lens, view[1], view[2]], "iso-ray")}
+  ${shape([lens, view[3], view[2]], "iso-ray")}
+  ${bullet(-60, 0, 112)}`;
+
+/* 2. Las alertas salen del teléfono y quedan apiladas, la crítica arriba */
+const notice = (y: number, z: number, critical: boolean, delay: number) => `
+  <g class="iso-float ${critical ? "" : "iso-notice"}" style="--delay:${delay}s">
+    ${slab({ at: [-76, y, z], size: [152, 46, 6], r: 10, tone: critical ? "danger" : "card" })}
+    ${onFloor(
+      -76,
+      y,
+      z + 6,
+      `<circle class="${critical ? "iso-mark-critical" : "iso-mark"}" cx="24" cy="23" r="12"/>
+       ${
+         critical
+           ? '<path class="iso-glyph danger" d="M24 16.5v7.5M24 29v.1"/>'
+           : '<path class="iso-glyph" d="M18.5 23.500l4 4 7-8"/>'
+       }
+       <rect class="iso-line strong" x="46" y="13" width="${critical ? 84 : 66}" height="7" rx="3.5"/>
+       <rect class="iso-line" x="46" y="27" width="${critical ? 60 : 88}" height="6" rx="3"/>`,
+    )}
+  </g>`;
+
+const bell = `
+  ${floor}
+  ${onFloor(0, 0, 0, [0, 1.3, 2.6].map((delay) => `<circle class="iso-wave" style="--delay:${delay}s" r="104"/>`).join(""))}
+  ${slab({ at: [-52, -92, 4], size: [104, 184, 10], r: 18, tone: "light" })}
+  ${onFloor(
+    -52,
+    -92,
+    14,
+    `<rect class="iso-screen" x="5" y="5" width="94" height="174" rx="13"/>
+     <rect class="iso-line" x="38" y="11" width="28" height="5" rx="2.5"/>
+     <rect class="iso-line" x="15" y="150" width="74" height="18" rx="6"/>`,
+  )}
+  ${notice(30, 34, false, 0)}
+  ${notice(-24, 70, false, 0.35)}
+  ${notice(-78, 106, true, 0.7)}`;
+
+/* 3. Cámaras distintas, un mismo destino */
+const mark = await getImage({ src: isotipo, width: 160, format: "webp" });
+const cable = (x: number, y: number, delay: number) => {
+  const line = path(
+    [
+      [x, y],
+      [x, Math.sign(y) * 20],
+      [Math.sign(x) * 38, Math.sign(y) * 20],
+    ],
+    false,
+  );
+  return `<path class="iso-cable" d="${line}"/><path class="iso-pulse" pathLength="100" style="--delay:${delay}s" d="${line}"/>`;
+};
+const dome = (x: number, y: number) => `
+  ${shadow(x, y, 22)}
+  ${cylinder(x, y, 0, 19, 12, "light")}
+  <g transform="translate(${project([x, y, 12])})">
+    <path class="iso-lens" d="M-16 0a16 16 0 0 1 32 0a16 9.2 0 0 1-32 0Z"/>
+    <circle class="iso-glint" cx="5" cy="-6" r="3"/>
+  </g>`;
+const stand = (x: number, y: number) => `
+  ${shadow(x, y, 16)}
+  ${cylinder(x, y, 0, 13, 5, "light")}
+  ${cylinder(x, y, 5, 3.5, 20, "light")}
+  ${bullet(x, y, 25, 0.8)}`;
+
+const plug = `
+  ${floor}
+  ${cable(-78, -78, 0)}${cable(78, -78, 0.5)}${cable(-78, 78, 1)}${cable(78, 78, 1.5)}
+  ${stand(-78, -78)}
+  ${dome(78, -78)}
+  ${dome(-78, 78)}
+  ${slab({ at: [-46, -46, 0], size: [92, 92, 10], r: 16, tone: "card" })}
+  <g class="iso-float" style="--delay:0s">
+    ${slab({ at: [-40, -40, 18], size: [80, 80, 26], r: 14, tone: "brand" })}
+    ${onFloor(0, 0, 44, `<rect class="iso-screen" x="-33" y="-33" width="66" height="66" rx="9"/><image href="${mark.src}" x="-24" y="-19.2" width="48" height="38.4"/>`)}
+  </g>
+  ${stand(78, 78)}`;
+
+const scenes: Record<string, string> = { camera, bell, plug };
+---
+
+<svg
+  viewBox="-200 -170 400 300"
+  aria-hidden="true"
+  data-iso
+  class:list={["iso", className]}
+  set:html={scenes[name]}
+/>
+
+<style is:global>
+  .iso {
+    --light: color-mix(in srgb, var(--color-muted) 82%, var(--color-surface));
+    overflow: visible;
+  }
+  .iso-top { fill: var(--top); }
+  .iso-left { fill: var(--left); }
+  .iso-right { fill: var(--right); }
+  .iso .floor {
+    --top: color-mix(in srgb, var(--color-surface-2) 88%, var(--color-muted));
+    --left: color-mix(in srgb, var(--color-surface-2) 70%, var(--color-background));
+    --right: var(--color-background);
+  }
+  .iso .light {
+    --top: color-mix(in srgb, var(--color-muted) 75%, white);
+    --left: var(--light);
+    --right: color-mix(in srgb, var(--color-muted) 52%, var(--color-surface));
+  }
+  .iso .card {
+    --top: color-mix(in srgb, var(--color-surface-2) 68%, var(--color-muted));
+    --left: color-mix(in srgb, var(--color-surface-2) 82%, var(--color-muted));
+    --right: var(--color-surface-2);
+  }
+  .iso .brand {
+    --top: var(--color-tertiary);
+    --left: var(--color-primary);
+    --right: var(--color-primary-dark);
+  }
+  .iso .danger {
+    --top: var(--color-danger);
+    --left: color-mix(in srgb, var(--color-danger) 78%, black);
+    --right: color-mix(in srgb, var(--color-danger) 60%, black);
+  }
+  /* Claro: caras blancas con sombra gris. Pantallas y lentes siguen oscuros */
+  [data-theme="light"] .iso {
+    --light: #cbd5e1;
+  }
+  [data-theme="light"] .iso .floor,
+  [data-theme="light"] .iso .card {
+    --top: #ffffff;
+    --left: #d5dde8;
+    --right: #b9c5d5;
+  }
+  [data-theme="light"] .iso .light {
+    --top: #f8fafc;
+    --left: var(--light);
+    --right: #94a3b8;
+  }
+  [data-theme="light"] .iso .iso-notice { --ink: #475569; }
+  [data-theme="light"] .iso-body { fill: #64748b; }
+  [data-theme="light"] .iso-head { fill: #94a3b8; }
+  [data-theme="light"] .iso-shadow { fill: rgb(15 23 42 / 0.14); }
+  [data-theme="light"] .iso-cable { stroke: #94a3b8; }
+  .iso-grid { stroke: var(--color-border); fill: none; }
+  .iso-shadow { fill: rgb(0 0 0 / 0.28); }
+  .iso-screen { fill: #0b162b; }
+  .iso-lens { fill: #050e1d; }
+  .iso-glint { fill: var(--color-tertiary); }
+  .iso-body { fill: var(--light); }
+  .iso-head { fill: color-mix(in srgb, var(--color-muted) 75%, white); }
+  .iso-view { fill: color-mix(in srgb, var(--color-primary) 34%, transparent); }
+  .iso-ray { fill: color-mix(in srgb, var(--color-tertiary) 9%, transparent); }
+  .iso-scan { stroke: var(--color-tertiary); stroke-width: 3; fill: none; }
+  .iso-wire {
+    fill: none;
+    stroke: var(--color-tertiary);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .iso-wire.soft { fill: color-mix(in srgb, var(--color-tertiary) 25%, transparent); }
+  .iso-tag { fill: var(--color-primary); }
+  .iso-tag-text {
+    fill: var(--color-on-primary);
+    font-size: 10px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+  .iso-wave { fill: none; stroke: var(--color-tertiary); stroke-width: 2; opacity: 0; }
+  .iso-mark { fill: var(--color-primary); }
+  .iso-mark-critical { fill: white; }
+  .iso-glyph {
+    fill: none;
+    stroke: white;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .iso .iso-glyph.danger { stroke: var(--color-danger); }
+  .iso-line { fill: var(--ink, white); opacity: 0.35; }
+  .iso-line.strong { opacity: 1; }
+  .iso-cable,
+  .iso-pulse {
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke: color-mix(in srgb, var(--color-surface-2) 60%, var(--color-muted));
+  }
+  .iso-pulse { stroke: var(--color-tertiary); stroke-dasharray: 16 100; stroke-dashoffset: -42; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .iso :is(.iso-scan, .iso-detect, .iso-float, .iso-wave, .iso-pulse) {
+      animation: 4s var(--delay, 0s) infinite both paused;
+    }
+    .iso[data-playing] :is(.iso-scan, .iso-detect, .iso-float, .iso-wave, .iso-pulse) {
+      animation-play-state: running;
+    }
+    .iso .iso-scan { animation-name: iso-scan; animation-timing-function: linear; }
+    .iso .iso-detect { animation-name: iso-detect; }
+    .iso .iso-float { animation-name: iso-float; animation-timing-function: ease-in-out; }
+    .iso .iso-wave { animation-name: iso-wave; animation-timing-function: ease-out; }
+    .iso .iso-pulse { animation-name: iso-pulse; animation-duration: 2.4s; animation-timing-function: linear; }
+  }
+  @keyframes iso-scan {
+    from { transform: translate(0, 0); }
+    70%, to { transform: translate(106px, 61px); }
+  }
+  /* La caja aparece cuando la línea de barrido alcanza a la persona */
+  @keyframes iso-detect {
+    0% { opacity: 0; }
+    6%, 60% { opacity: 1; }
+    72%, to { opacity: 0; }
+  }
+  @keyframes iso-float {
+    50% { transform: translateY(-9px); }
+  }
+  @keyframes iso-wave {
+    from { transform: scale(0.55); opacity: 0; }
+    30% { opacity: 0.8; }
+    to { transform: scale(1); opacity: 0; }
+  }
+  @keyframes iso-pulse {
+    from { stroke-dashoffset: 16; }
+    to { stroke-dashoffset: -100; }
+  }
+</style>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries)
+      target.toggleAttribute("data-playing", isIntersecting);
+  });
+  document.querySelectorAll("[data-iso]").forEach((el) => observer.observe(el));
+</script>

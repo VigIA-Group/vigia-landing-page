@@ -82,13 +82,13 @@ function render(nodes: Node[]): string {
         case "text":
           return escapeHtml(node.value);
         case "line-break":
-          return "<br class=\"block mt-4 content-['']\" />";
+          return '<span class="mt-3 block"></span>';
         case "bold":
-          return `<strong class="font-bold">${render(node.children)}</strong>`;
+          return `<strong class="font-semibold text-text">${render(node.children)}</strong>`;
         case "extra-bold":
           return `<strong class="font-extrabold">${render(node.children)}</strong>`;
         case "primary-color":
-          return `<span class="text-gradient-brand">${render(node.children)}</span>`;
+          return `<span class="text-text">${render(node.children)}</span>`;
       }
     })
     .join("");
@@ -96,4 +96,12 @@ function render(nodes: Node[]): string {
 
 export function formatText(input: string): string {
   return render(parse(input));
+}
+
+/** Texto sin etiquetas de formato, para metadatos y atributos. */
+export function plainText(input: string): string {
+  return input
+    .replace(/\[\/line-break\]/g, " ")
+    .replace(TAG_PATTERN, "")
+    .trim();
 }
