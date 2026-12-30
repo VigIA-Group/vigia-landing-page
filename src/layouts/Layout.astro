@@ -1,80 +1,140 @@
 ---
 import "../styles/global.css";
+import jakartaLatin from "@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url";
+import Footer from "../components/navigation/Footer.astro";
+import Nav from "../components/navigation/Nav.astro";
+import { basePath, localizePath, useContent } from "../i18n";
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** Bloques JSON-LD adicionales de la página */
+  schema?: Record<string, unknown>[];
+}
+
+const { title, description, noindex = false, schema = [] } = Astro.props;
+
+const { locale, ui, company } = useContent(Astro.currentLocale);
+// Con barra final, igual que canonical: hreflang exige la misma URL
+const page = `${basePath(Astro.url.pathname)}/`.replace("//", "/");
+
+const absolute = (path: string) =>
+  Astro.site ? new URL(path, Astro.site).href : undefined;
+
+const canonical = absolute(Astro.url.pathname);
+const ogImage = absolute(locale === "en" ? "/og-en.jpg" : "/og.jpg");
+const home = absolute("/");
+
+const organization = {
+  "@type": "Organization",
+  ...(home && { "@id": `${home}#organization`, url: home }),
+  name: company.name,
+  slogan: company.slogan,
+  description: company.shortDescription,
+  ...(home && { logo: absolute("/icon-512.png") }),
+  sameAs: company.socialMedia.map((social) => social.url),
+};
+
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [organization, ...schema],
+}).replace(/</g, "\\u003c");
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale} data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="generator" content={Astro.generator} />
-    <title>VigIA</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && canonical && <link rel="canonical" href={canonical} />}
+    {
+      !noindex && canonical && (
+        <>
+          <link rel="alternate" hreflang="es" href={absolute(page)} />
+          <link rel="alternate" hreflang="en" href={absolute(localizePath(page, "en"))} />
+          <link rel="alternate" hreflang="x-default" href={absolute(page)} />
+        </>
+      )
+    }
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:locale" content={locale === "en" ? "en_US" : "es_BO"} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {
+      ogImage && (
+        <>
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta
+            property="og:image:alt"
+            content={ui.meta.ogAlt}
+          />
+        </>
+      )
+    }
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#050e1d" />
+    <!-- Antes de pintar: elección guardada o, si no hay, el tema del sistema -->
+    <script is:inline>
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch {}
+        if (theme !== "light" && theme !== "dark")
+          theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=2" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link
+      rel="preload"
+      href={jakartaLatin}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <slot name="head" />
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
   </head>
   <body>
-    <slot />
+    <a
+      href="#contenido"
+      class="btn btn-primary fixed left-4 top-3 z-[60] -translate-y-20 focus:translate-y-0"
+    >
+      {ui.nav.skip}
+    </a>
+    <Nav />
+    <main id="contenido" tabindex="-1" class="outline-none">
+      <slot />
+    </main>
+    <Footer />
+
     <script>
-      import "../firebase/client.js";
-      import gsap from "gsap";
-      import ScrollToPlugin from "gsap/ScrollToPlugin";
-      import ScrollTrigger from "gsap/ScrollTrigger";
+      // Analytics no compite con la carga: se pide cuando el navegador está libre.
+      const load = () => import("../firebase/analytics");
+      const whenIdle =
+        window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 2000));
 
-      gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
+      window.addEventListener("load", () => whenIdle(() => void load()));
 
-      if ("scrollRestoration" in history) {
-        history.scrollRestoration = "manual";
-      }
-
-      document.addEventListener("DOMContentLoaded", () => {
-        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-          anchor.addEventListener("click", function (e) {
-            const targetId = this.getAttribute("href");
-            if (
-              targetId &&
-              targetId !== "#" &&
-              document.querySelector(targetId)
-            ) {
-              e.preventDefault();
-              gsap.to(window, {
-                scrollTo: { y: targetId, autoKill: true },
-                duration: 1.2,
-                ease: "power3.inOut",
-              });
-              history.pushState(null, "", targetId);
-            }
-          });
-        });
-
-        const hash = window.location.hash;
-        if (hash && document.querySelector(hash)) {
-          window.scrollTo(0, 0);
-
-          const scrollToHash = () => {
-            ScrollTrigger.refresh();
-
-            gsap.to(window, {
-              scrollTo: { y: hash, autoKill: true },
-              duration: 1.2,
-              ease: "power3.inOut",
-            });
-          };
-
-          if (document.readyState === "complete") {
-            scrollToHash();
-          } else {
-            window.addEventListener("load", scrollToHash);
-          }
+      document.addEventListener("click", (event) => {
+        if ((event.target as Element).closest("[data-track-demo]")) {
+          void load().then(({ track }) => track("Boton de inscribirse"));
         }
       });
     </script>
   </body>
 </html>
-
-<style>
-  html,
-  body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-  }
-</style>

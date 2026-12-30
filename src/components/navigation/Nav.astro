@@ -1,441 +1,247 @@
 ---
-import CompanyDb from "../../database/company.json";
-import Burger from "../../icons/Burger.astro";
-import type { Company } from "../../models/Company";
+import { basePath, localizePath, useContent } from "../../i18n";
 import ContactCallActionButton from "../contacts/ContactCallActionButton.astro";
+import Logo from "./Logo.astro";
+import SocialIcon from "./SocialIcon.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 import { NAV_LINKS } from "./constants/NavLinks";
-import ServicesDb from "../../database/services.json";
-import type { Services } from "../../models/Service";
-import { getServiceId } from "../../utils/serviceId";
 
-import LinedIn from "../../icons/LinkedIn.astro";
-import Instagram from "../../icons/Instagram.astro";
-import Tiktok from "../../icons/Tiktok.astro";
-import Facebook from "../../icons/Facebook.astro";
-
-const company = CompanyDb as Company;
-const services = ServicesDb as Services;
+const { locale, ui, company, services, href } = useContent(Astro.currentLocale);
+const serviceLinks = services.map(({ id, serviceName }) => ({
+  name: serviceName,
+  href: href(`/#${id}`),
+}));
+const path = basePath(Astro.url.pathname);
+const links = NAV_LINKS.map((link) => ({
+  name: ui.nav[link.key],
+  href: href(link.href),
+  current: link.href === path ? ("page" as const) : undefined,
+}));
+const other = locale === "en" ? "es" : "en";
 ---
 
 <header
-  id="floating-nav"
-  class="fixed top-0 md:top-4 left-0 md:left-1/2 md:-translate-x-1/2 z-50 flex items-center justify-between md:justify-center w-full md:w-max bg-transparent pt-4 pb-3 px-6 md:py-1 md:px-3 rounded-none md:rounded-full transition-all duration-300"
+  id="site-nav"
+  data-over-video={path === "/" ? "" : undefined}
+  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors duration-300 data-[scrolled]:border-border data-[scrolled]:bg-background"
 >
-  <a href="/" class="md:hidden flex items-center z-50">
-    <img class="h-6 w-auto" src={company.logos.title} alt={company.name} />
-  </a>
-
-  <button
-    id="menu-toggle"
-    class="md:hidden flex items-center justify-center p-1.5 text-text hover:text-[var(--color-primary)] rounded-full transition-colors focus:outline-none z-50"
-    aria-label="Abrir menú"
-  >
-    <Burger />
-  </button>
-
   <div
-    id="nav-links-container"
-    class="absolute md:static top-0 left-0 w-full h-screen md:w-max md:h-auto flex-col md:flex-row items-start md:items-center bg-background md:bg-transparent pt-24 px-8 md:p-0 hidden md:flex transition-all duration-300 -z-10 md:z-auto overflow-y-auto md:overflow-visible"
+    class="page-gutter mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-6"
   >
-    <nav
-      class="flex flex-col md:flex-row items-start md:items-center gap-5 md:gap-0.5 w-full md:w-max"
+    <!-- En el inicio el logo grande está en el hero: este aparece al dejarlo atrás -->
+    <a
+      id="nav-logo"
+      href={href("/")}
+      data-tucked={path === "/" ? "" : undefined}
+      class="flex min-h-11 items-center transition-[opacity,visibility] duration-300 data-[tucked]:invisible data-[tucked]:opacity-0"
     >
-      {
-        NAV_LINKS.map((link) => {
-          if (link.name === "Logo") {
-            return (
-              <img
-                class="hidden md:block h-5 w-auto mx-1.5"
-                src={company.logos.title}
-                alt={company.name}
-              />
-            );
-          }
+      <Logo
+        alt={`${company.name}, ${ui.nav.home}`}
+        width={208}
+        loading="eager"
+        class="h-7 w-auto"
+      />
+    </a>
 
-          if (link.name === "Servicios") {
-            return (
-              <>
-                <div
-                  class="relative hidden md:block"
-                  id="desktop-services-dropdown-container"
-                >
-                  <button
-                    id="desktop-services-dropdown-btn"
-                    class="px-2 py-1 text-[15px] font-medium tracking-wide text-text hover:text-[var(--color-primary)] transition-colors flex items-center gap-1 cursor-pointer"
-                    type="button"
-                    aria-expanded="false"
-                  >
-                    Servicios
-                    <svg
-                      id="services-dropdown-arrow"
-                      class="w-3 h-3 transition-transform duration-200"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M19 9l-7 7-7-7"
-                      />
-                    </svg>
-                  </button>
-
-                  <div
-                    id="desktop-services-dropdown-menu"
-                    class="absolute top-[calc(100%+0.5rem)] left-1/2 -translate-x-1/2 w-max min-w-[210px] bg-background shadow-[0_6px_24px_rgba(0,0,0,0.35)] border-border/30 rounded-2xl flex-col hidden overflow-hidden py-2 z-50 transition-opacity"
-                  >
-                    {services.map((service) => {
-                      const targetId = getServiceId(service.serviceName);
-                      return (
-                        <a
-                          href={`/#${targetId}`}
-                          data-target-id={targetId}
-                          class="service-dropdown-link flex items-center gap-2.5 px-4 py-2.5 text-[14px] text-text hover:text-[var(--color-primary)] hover:bg-text/5 transition-colors"
-                        >
-                          <span>{service.serviceName}</span>
-                        </a>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div class="flex md:hidden flex-col w-full">
-                  <button
-                    id="mobile-services-toggle"
-                    type="button"
-                    class="flex items-center justify-between w-full text-left px-0 py-1 text-[1.65rem] font-medium tracking-wide text-text hover:text-[var(--color-primary)] transition-colors"
-                  >
-                    <span>Servicios</span>
-                    <svg
-                      id="mobile-services-arrow"
-                      class="w-5 h-5 transition-transform duration-200"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M19 9l-7 7-7-7"
-                      />
-                    </svg>
-                  </button>
-                  <div
-                    id="mobile-services-list"
-                    class="flex flex-col gap-3 pl-6 border-l-2 border-text/10 ml-1 mt-2 mb-2"
-                  >
-                    {services.map((service) => {
-                      const targetId = getServiceId(service.serviceName);
-                      return (
-                        <a
-                          href={`/#${targetId}`}
-                          data-target-id={targetId}
-                          class="mobile-link service-dropdown-link flex items-center gap-3 text-text/80 hover:text-[var(--color-primary)] text-[1.25rem] transition-colors py-0.5"
-                        >
-                          <span>{service.serviceName}</span>
-                        </a>
-                      );
-                    })}
-                  </div>
-                </div>
-              </>
-            );
-          }
-
-          return (
-            <a
-              href={link.href}
-              class="mobile-link w-full md:w-auto text-left md:text-center px-0 md:px-2 py-1 text-[1.65rem] md:text-[15px] font-medium tracking-wide text-text hover:text-[var(--color-primary)] transition-colors duration-200"
-            >
-              {link.name}
-            </a>
-          );
-        })
-      }
-
-      <div class="hidden md:flex items-center gap-1.5 ml-1">
-        <div class="relative" id="desktop-dropdown-container">
-          <button
-            id="desktop-dropdown-btn"
-            class="px-2 py-1 text-[15px] font-medium tracking-wide text-text hover:text-[var(--color-primary)] transition-colors flex items-center gap-1 cursor-pointer"
-          >
-            Redes Sociales
-            <svg
-              id="dropdown-arrow"
-              class="w-3 h-3 transition-transform duration-200"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M19 9l-7 7-7-7"></path>
-            </svg>
-          </button>
-
-          <div
-            id="desktop-dropdown-menu"
-            class="absolute top-[calc(100%+0.5rem)] left-1/2 -translate-x-1/2 w-max min-w-[140px] bg-background shadow-[0_6px_24px_rgba(0,0,0,0.15)] rounded-2xl flex-col hidden overflow-hidden py-2 z-50 transition-opacity"
-          >
-            {
-              company.socialMedia?.map((social) => (
-                <a
-                  href={social?.url}
-                  aria-label={social?.name}
-                  class="flex items-center gap-3 px-4 py-2 text-[15px] text-text hover:text-[var(--color-primary)] hover:bg-text/5 transition-colors"
-                >
-                  <span class="w-4 h-4 flex items-center justify-center">
-                    {social.name.toLowerCase() === "linkedin" && <LinedIn />}
-                    {social.name.toLowerCase() === "instagram" && <Instagram />}
-                    {social.name.toLowerCase() === "tiktok" && <Tiktok />}
-                    {social.name.toLowerCase() === "facebook" && <Facebook />}
-                  </span>
-                  <span>{social.name}</span>
-                </a>
-              ))
-            }
-          </div>
-        </div>
-
-        <ContactCallActionButton size="sm" />
-      </div>
-
-      <div class="flex md:hidden flex-col w-full mt-6 pb-10">
-        <span class="text-text text-lg font-medium mb-3">Redes Sociales</span>
-        <div class="flex flex-col gap-4 pl-6 border-l-2 border-text/10 ml-1">
+    <nav aria-label={ui.nav.main} class="hidden items-center gap-1 lg:flex">
+      <details id="services-menu" class="group relative">
+        <summary
+          class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-3 text-sm font-medium transition-colors duration-200 hover:text-muted [&::-webkit-details-marker]:hidden"
+        >
+          {ui.nav.services}
+          <svg viewBox="0 0 24 24" class="size-4 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </summary>
+        <ul
+          class="absolute left-0 top-full w-64 overflow-hidden rounded-overlay border border-border-strong bg-surface shadow-overlay"
+        >
           {
-            company.socialMedia?.map((social) => (
-              <a
-                href={social?.url}
-                aria-label={social?.name}
-                class="mobile-link flex items-center gap-3 text-text hover:text-[var(--color-primary)] text-[1.65rem] transition-colors"
-              >
-                <span class="w-5 h-5 flex items-center justify-center">
-                  {social.name.toLowerCase() === "linkedin" && <LinedIn />}
-                  {social.name.toLowerCase() === "instagram" && <Instagram />}
-                  {social.name.toLowerCase() === "tiktok" && <Tiktok />}
-                  {social.name.toLowerCase() === "facebook" && <Facebook />}
-                </span>
-                <span>{social.name}</span>
-              </a>
+            serviceLinks.map((service) => (
+              <li class="border-b border-border last:border-b-0">
+                <a
+                  href={service.href}
+                  class="flex min-h-11 items-center px-4 text-sm transition-colors duration-200 hover:bg-surface-2"
+                >
+                  {service.name}
+                </a>
+              </li>
             ))
           }
-        </div>
-        <div class="mt-8">
-          <ContactCallActionButton size="sm" />
-        </div>
-      </div>
+        </ul>
+      </details>
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            aria-current={link.current}
+            class="flex min-h-11 items-center px-3 text-sm font-medium transition-colors duration-200 hover:text-muted aria-[current]:text-accent"
+          >
+            {link.name}
+          </a>
+        ))
+      }
     </nav>
+
+    <div class="flex items-center">
+      <a
+        id="language-link"
+        href={localizePath(path, other)}
+        hreflang={other}
+        lang={other}
+        aria-label={`${other.toUpperCase()}, ${ui.nav.switchLanguage}`}
+        class="flex size-11 items-center justify-center text-sm font-semibold transition-colors duration-200 hover:text-muted"
+      >
+        {other.toUpperCase()}
+      </a>
+      <ThemeToggle label={ui.nav.darkMode} />
+      <ContactCallActionButton class="ml-2 hidden text-sm sm:inline-flex lg:ml-3" />
+      <button
+        id="menu-open"
+        type="button"
+        aria-label={ui.nav.openMenu}
+        aria-haspopup="dialog"
+        class="-mr-2.5 flex size-11 cursor-pointer items-center justify-center lg:hidden"
+      >
+        <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
 
-<script>
-  import { logEvent } from "firebase/analytics";
-  import { analytics } from "../../firebase/client";
+<!-- dialog nativo: atrapa el foco, cierra con Escape y bloquea el fondo -->
+<dialog
+  id="mobile-menu"
+  aria-label={ui.nav.menu}
+  class="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-background text-text lg:hidden"
+>
+  <div class="page-gutter flex min-h-full flex-col pb-8">
+    <div class="flex h-16 shrink-0 items-center justify-between">
+      <Logo
+        alt={company.name}
+        width={208}
+        class="h-7 w-auto"
+      />
+      <button
+        id="menu-close"
+        type="button"
+        aria-label={ui.nav.closeMenu}
+        class="-mr-2.5 flex size-11 cursor-pointer items-center justify-center"
+      >
+        <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
 
-  const boton = document.getElementById("go-to-register");
-  if (boton) {
-    boton.addEventListener("click", () => {
-      if (analytics) {
-        logEvent(analytics, "Boton de inscribirse");
-        console.log("Evento enviado a Analytics");
-      }
-    });
-  }
-
-  const header = document.getElementById("floating-nav");
-  const menuToggle = document.getElementById("menu-toggle");
-  const navContainer = document.getElementById("nav-links-container");
-  const mobileLinks = document.querySelectorAll(".mobile-link");
-
-  const dropdownBtn = document.getElementById("desktop-dropdown-btn");
-  const dropdownMenu = document.getElementById("desktop-dropdown-menu");
-  const dropdownArrow = document.getElementById("dropdown-arrow");
-  const dropdownContainer = document.getElementById(
-    "desktop-dropdown-container",
-  );
-
-  const servicesDropdownBtn = document.getElementById(
-    "desktop-services-dropdown-btn",
-  );
-  const servicesDropdownMenu = document.getElementById(
-    "desktop-services-dropdown-menu",
-  );
-  const servicesDropdownArrow = document.getElementById(
-    "services-dropdown-arrow",
-  );
-  const servicesDropdownContainer = document.getElementById(
-    "desktop-services-dropdown-container",
-  );
-
-  const mobileServicesToggle = document.getElementById(
-    "mobile-services-toggle",
-  );
-  const mobileServicesList = document.getElementById("mobile-services-list");
-  const mobileServicesArrow = document.getElementById("mobile-services-arrow");
-
-  let isMenuOpen = false;
-
-  function updateHeaderStyle() {
-    if (!header) return;
-
-    const isScrolled = window.scrollY > 10;
-
-    if (isScrolled || isMenuOpen) {
-      header.classList.remove("bg-transparent", "md:py-1");
-      header.classList.add(
-        "bg-background",
-        "shadow-[0_6px_24px_rgba(0,0,0,0.4)]",
-        "py-3",
-        "md:py-1",
-      );
-    } else {
-      header.classList.add("bg-transparent");
-      header.classList.remove(
-        "bg-background",
-        "shadow-[0_6px_24px_rgba(0,0,0,0.4)]",
-      );
-    }
-  }
-
-  window.addEventListener("scroll", updateHeaderStyle);
-
-  if (menuToggle && navContainer) {
-    menuToggle.addEventListener("click", () => {
-      isMenuOpen = !isMenuOpen;
-      navContainer.classList.toggle("hidden");
-      navContainer.classList.toggle("flex");
-
-      updateHeaderStyle();
-
-      if (isMenuOpen && window.innerWidth < 768) {
-        document.body.style.overflow = "hidden";
-      } else {
-        document.body.style.overflow = "";
-      }
-    });
-
-    mobileLinks.forEach((link) => {
-      link.addEventListener("click", () => {
-        if (window.innerWidth < 768) {
-          isMenuOpen = false;
-          navContainer.classList.add("hidden");
-          navContainer.classList.remove("flex");
-          document.body.style.overflow = "";
-          updateHeaderStyle();
+    <nav aria-label={ui.nav.main} class="mt-4 flex flex-col">
+      <a
+        href={href("/#services")}
+        class="flex min-h-13 items-center text-2xl font-semibold">{ui.nav.services}</a
+      >
+      <ul class="mb-3 border-l border-border-strong">
+        {
+          serviceLinks.map((service) => (
+            <li>
+              <a
+                href={service.href}
+                class="flex min-h-11 items-center pl-4 text-muted"
+              >
+                {service.name}
+              </a>
+            </li>
+          ))
         }
-      });
-    });
-  }
-
-  // Social media dropdown
-  if (dropdownBtn && dropdownMenu && dropdownArrow) {
-    dropdownBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      dropdownMenu.classList.toggle("hidden");
-      dropdownMenu.classList.toggle("flex");
-      dropdownArrow.classList.toggle("rotate-180");
-
-      // Cerrar servicios si está abierto
-      if (
-        servicesDropdownMenu &&
-        !servicesDropdownMenu.classList.contains("hidden")
-      ) {
-        servicesDropdownMenu.classList.add("hidden");
-        servicesDropdownMenu.classList.remove("flex");
-        servicesDropdownArrow?.classList.remove("rotate-180");
+      </ul>
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            aria-current={link.current}
+            class="flex min-h-13 items-center border-t border-border text-2xl font-semibold aria-[current]:text-accent"
+          >
+            {link.name}
+          </a>
+        ))
       }
+    </nav>
+
+    <div class="mt-auto flex flex-col gap-6 pt-8">
+      <ContactCallActionButton class="w-full" />
+      <ul class="flex justify-between">
+        {
+          company.socialMedia.map((social) => (
+            <li>
+              <a
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.name}
+                class="flex size-11 items-center justify-center text-muted"
+              >
+                <SocialIcon name={social.icon} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const nav = document.querySelector<HTMLElement>("#site-nav")!;
+  const servicesMenu = document.querySelector<HTMLDetailsElement>("#services-menu")!;
+  const menu = document.querySelector<HTMLDialogElement>("#mobile-menu")!;
+  const root = document.documentElement;
+
+  const paint = () => nav.toggleAttribute("data-scrolled", window.scrollY > 8);
+  window.addEventListener("scroll", paint, { passive: true });
+  paint();
+
+  // Al cambiar de idioma se conserva la sección abierta: los ids son los mismos
+  document
+    .querySelector<HTMLAnchorElement>("#language-link")
+    ?.addEventListener("click", (event) => {
+      (event.currentTarget as HTMLAnchorElement).hash = location.hash;
     });
-  }
 
-  // Servicios dropdown desktop
-  if (servicesDropdownBtn && servicesDropdownMenu && servicesDropdownArrow) {
-    servicesDropdownBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      servicesDropdownMenu.classList.toggle("hidden");
-      servicesDropdownMenu.classList.toggle("flex");
-      servicesDropdownArrow.classList.toggle("rotate-180");
+  const heroLogo = document.querySelector("#hero-logo");
+  const navLogo = document.querySelector("#nav-logo");
+  if (heroLogo && navLogo)
+    new IntersectionObserver(
+      ([entry]) => navLogo.toggleAttribute("data-tucked", entry.isIntersecting),
+      { rootMargin: "-64px 0px 0px" },
+    ).observe(heroLogo);
 
-      // Cerrar redes si está abierto
-      if (dropdownMenu && !dropdownMenu.classList.contains("hidden")) {
-        dropdownMenu.classList.add("hidden");
-        dropdownMenu.classList.remove("flex");
-        dropdownArrow?.classList.remove("rotate-180");
-      }
-    });
-  }
-
-  // Servicios accordion mobile
-  if (mobileServicesToggle && mobileServicesList && mobileServicesArrow) {
-    mobileServicesToggle.addEventListener("click", (e) => {
-      e.stopPropagation();
-      mobileServicesList.classList.toggle("hidden");
-      mobileServicesArrow.classList.toggle("rotate-180");
-    });
-  }
-
-  // Click outside to close desktop dropdowns
-  document.addEventListener("click", (e) => {
-    const target = e.target as Node;
-
-    if (dropdownMenu && !dropdownMenu.classList.contains("hidden")) {
-      if (dropdownContainer && !dropdownContainer.contains(target)) {
-        dropdownMenu.classList.add("hidden");
-        dropdownMenu.classList.remove("flex");
-        dropdownArrow?.classList.remove("rotate-180");
-      }
-    }
-
-    if (
-      servicesDropdownMenu &&
-      !servicesDropdownMenu.classList.contains("hidden")
-    ) {
-      if (
-        servicesDropdownContainer &&
-        !servicesDropdownContainer.contains(target)
-      ) {
-        servicesDropdownMenu.classList.add("hidden");
-        servicesDropdownMenu.classList.remove("flex");
-        servicesDropdownArrow?.classList.remove("rotate-180");
-      }
-    }
+  document.querySelector("#menu-open")?.addEventListener("click", () => {
+    menu.showModal();
+    root.style.overflow = "hidden";
+  });
+  document
+    .querySelector("#menu-close")
+    ?.addEventListener("click", () => menu.close());
+  menu.addEventListener("close", () => (root.style.overflow = ""));
+  menu.addEventListener("click", (event) => {
+    if (!(event.target as Element).closest("a")) return;
+    // Se libera el scroll antes de que el navegador salte al ancla
+    root.style.overflow = "";
+    menu.close();
+  });
+  matchMedia("(min-width: 64rem)").addEventListener("change", (event) => {
+    if (event.matches && menu.open) menu.close();
   });
 
-  // Smooth scroll click handler for service links
-  const serviceDropdownLinks = document.querySelectorAll<HTMLElement>(
-    ".service-dropdown-link",
-  );
-  serviceDropdownLinks.forEach((link) => {
-    link.addEventListener("click", (e) => {
-      const targetId = link.dataset.targetId;
-      if (!targetId) return;
-
-      const targetEl = document.getElementById(targetId);
-      if (targetEl) {
-        e.preventDefault();
-
-        // Close dropdown
-        servicesDropdownMenu?.classList.add("hidden");
-        servicesDropdownMenu?.classList.remove("flex");
-        servicesDropdownArrow?.classList.remove("rotate-180");
-
-        // Close mobile menu if open
-        if (window.innerWidth < 768 && navContainer) {
-          isMenuOpen = false;
-          navContainer.classList.add("hidden");
-          navContainer.classList.remove("flex");
-          document.body.style.overflow = "";
-          updateHeaderStyle();
-        }
-
-        targetEl.scrollIntoView({ behavior: "smooth" });
-        history.pushState(null, "", `/#${targetId}`);
-      }
-    });
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element;
+    if (!servicesMenu.contains(target) || target.closest("a"))
+      servicesMenu.open = false;
+  });
+  servicesMenu.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    servicesMenu.open = false;
+    servicesMenu.querySelector("summary")?.focus();
   });
 </script>

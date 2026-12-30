@@ -2,12 +2,6 @@
   "name": "VigIA",
   "slogan": "La diferencia entre mirar y entender.",
   "shortDescription": "Tu cámara actual, ahora con inteligencia artificial que monitorea tu negocio 24/7.",
-  "logos": {
-    "icon": "/logos/dark/isotipo.png",
-    "iconTitle": "/logos/dark/vertical_logo.png",
-    "iconTitleRow": "/logos/dark/horizontal_logo.png",
-    "title": "/logos/dark/wordmark.png"
-  },
   "whyToUse": [
     {
       "reason": "Tus cámaras se vuelven inteligentes",
@@ -24,12 +18,6 @@
       "icon": "plug",
       "description": "Conecta tus cámaras a nuestra plataforma en minutos, sin configuraciones complejas ni conocimientos técnicos."
     }
-  ],
-  "videos": [
-    "/videos/people_mall_v1.webm",
-    "/videos/conveyor.webm",
-    "/videos/intruder.webm",
-    "/videos/people_mall_v2.webm"
   ],
   "socialMedia": [
     {

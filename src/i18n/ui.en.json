@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "home": {
+      "title": "VigIA | AI video analytics for the cameras you own",
+      "description": "Turn your existing security cameras into people analytics, production control and real-time alerts, without buying new equipment."
+    },
+    "contact": {
+      "title": "Book a demo | VigIA",
+      "description": "Book a VigIA demo and see how your current cameras detect people, processes and incidents in real time."
+    },
+    "pricing": {
+      "title": "Pricing and cost calculator | VigIA",
+      "description": "Estimate your monthly VigIA cost by cameras, AI modules and monitoring hours. Volume discounts start at 5 cameras."
+    },
+    "ogAlt": "VigIA: the difference between watching and understanding",
+    "serviceType": "AI video analytics"
+  },
+  "nav": {
+    "skip": "Skip to content",
+    "main": "Main",
+    "home": "home",
+    "services": "Services",
+    "why": "Why VigIA?",
+    "pricing": "Pricing",
+    "about": "About us",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menu": "Menu",
+    "darkMode": "Dark mode",
+    "switchLanguage": "Ver esta página en español"
+  },
+  "footer": {
+    "site": "Site",
+    "home": "Home",
+    "contact": "Contact us",
+    "follow": "Follow us",
+    "rights": "All rights reserved.",
+    "made": "Made in Bolivia"
+  },
+  "hero": {
+    "titleStart": "The difference between watching and",
+    "titleAccent": "understanding",
+    "services": "See services",
+    "pause": "Pause background video",
+    "play": "Play background video"
+  },
+  "services": {
+    "title": "What your camera can understand"
+  },
+  "why": {
+    "title": "Why choose",
+    "detection": "Person"
+  },
+  "form": {
+    "fullname": "Full name",
+    "email": "Email",
+    "phone": "Mobile number",
+    "company": "Company",
+    "jobtitle": "Job title (optional)",
+    "fullnameHint": "Daniel Paredes",
+    "emailHint": "you@company.com",
+    "companyHint": "Your company name",
+    "jobtitleHint": "Operations manager",
+    "fullnameMissing": "Enter your full name.",
+    "emailMissing": "Enter your email.",
+    "emailInvalid": "Check the email: the @ or the domain is missing.",
+    "phoneMissing": "Enter your mobile number.",
+    "phoneInvalid": "Bolivian mobile numbers have 8 digits and start with 6 or 7.",
+    "companyMissing": "Enter your company name.",
+    "sentTitle": "Request sent",
+    "sentText": "We will contact you to schedule the demo.",
+    "sendAnother": "Send another request",
+    "failed": "We could not send your request. Check your connection and try again.",
+    "sending": "Sending…"
+  },
+  "pricing": {
+    "title": "Estimate your costs",
+    "intro": "Your monthly bill depends on the cameras you connect and the AI modules you turn on, with no hidden costs.",
+    "numberLocale": "en-US",
+    "modules": [
+      "OCR and codes",
+      "Classification",
+      "Intrusion",
+      "Theft/Abandoned items",
+      "Falls",
+      "People analytics"
+    ],
+    "defaultSchedule": "Default schedule",
+    "defaultScheduleHelp": "Set the base monitoring hours for your network. AI detection runs only during these hours on all your cameras.",
+    "business": "Business hours (≤10h/day)",
+    "extended": "Extended (11-18h/day)",
+    "always": "24/7 (Continuous)",
+    "discount": "{n}% off.",
+    "noDiscount": "No discount.",
+    "cameras": "Camera setup",
+    "camerasHelp": "Add the cameras you have in your business. You can set the monitoring hours and the behaviors to detect for each one, depending on the area (e.g. main entrance, warehouse, checkout).",
+    "camera": "Camera {n}",
+    "noModules": "No modules",
+    "remove": "Remove",
+    "removeCamera": "Remove camera {n}",
+    "schedule": "Monitoring hours",
+    "scheduleHelp": "Change this camera's hours if it needs different coverage from the rest of the network.",
+    "cameraSchedule": "Hours for camera {n}",
+    "useDefault": "Use default schedule",
+    "activeModules": "Active modules",
+    "activeModulesHelp": "Choose which events or behaviors this camera should identify automatically.",
+    "addCamera": "Add camera",
+    "total": "Estimated monthly total",
+    "perMonth": "/ month",
+    "breakdown": "Price breakdown",
+    "subtotal": "List subtotal ({n} cam.)",
+    "volume": "Volume discount",
+    "volumeApplied": "Volume discount (-{n}%)",
+    "volumeNone": "0% (fewer than 5 cam.)",
+    "scheduleDiscount": "Schedule discounts (combined)",
+    "volumeTip": "Reach 5 cameras to get your first volume discount.",
+    "volumeDone": "You have a {n}% volume discount."
+  }
+}

@@ -1,0 +1,52 @@
+---
+import ContactsSection from "../../components/contacts/ContactsSection.astro";
+import Hero from "../../components/hero/Hero.astro";
+import Services from "../../components/services/Services.astro";
+import WhyToUse from "../../components/services/WhyToUse.astro";
+import { localePaths, useContent } from "../../i18n";
+import Layout from "../../layouts/Layout.astro";
+import { plainText } from "../../utils/formatText";
+
+export const getStaticPaths = localePaths;
+
+const { locale, ui, company, services } = useContent(Astro.currentLocale);
+const home = Astro.site?.href;
+const schema = [
+  {
+    "@type": "WebSite",
+    name: company.name,
+    inLanguage: locale,
+    ...(home && { url: home, publisher: { "@id": `${home}#organization` } }),
+  },
+  ...services.map((service) => ({
+    "@type": "Service",
+    name: service.serviceName,
+    description: plainText(service.description),
+    serviceType: ui.meta.serviceType,
+    areaServed: { "@type": "Country", name: "Bolivia" },
+    ...(home && { provider: { "@id": `${home}#organization` } }),
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: service.serviceName,
+      itemListElement: service.features.map((feature) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: plainText(feature.featureName),
+          description: plainText(feature.description),
+        },
+      })),
+    },
+  })),
+];
+---
+
+<Layout
+  {...ui.meta.home}
+  schema={schema}
+>
+  <Hero />
+  <Services />
+  <WhyToUse />
+  <ContactsSection />
+</Layout>

@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "home": {
+      "title": "VigIA | Analítica de video con IA para tus cámaras",
+      "description": "Convierte tus cámaras de seguridad actuales en analítica de personas, control de producción y alertas en tiempo real, sin comprar equipos nuevos."
+    },
+    "contact": {
+      "title": "Agenda una demo | VigIA",
+      "description": "Agenda una demo de VigIA y mira cómo tus cámaras actuales detectan personas, procesos e incidentes en tiempo real."
+    },
+    "pricing": {
+      "title": "Precios y calculadora de costos | VigIA",
+      "description": "Calcula el costo mensual de VigIA según tus cámaras, los módulos de IA y el horario de monitoreo. Descuentos por volumen desde 5 cámaras."
+    },
+    "ogAlt": "VigIA: la diferencia entre mirar y entender",
+    "serviceType": "Analítica de video con inteligencia artificial"
+  },
+  "nav": {
+    "skip": "Saltar al contenido",
+    "main": "Principal",
+    "home": "inicio",
+    "services": "Servicios",
+    "why": "¿Por qué VigIA?",
+    "pricing": "Precios",
+    "about": "Nosotros",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "menu": "Menú",
+    "darkMode": "Modo oscuro",
+    "switchLanguage": "View this page in English"
+  },
+  "footer": {
+    "site": "Sitio",
+    "home": "Inicio",
+    "contact": "Contáctanos",
+    "follow": "Síguenos",
+    "rights": "Todos los derechos reservados.",
+    "made": "Hecho en Bolivia"
+  },
+  "hero": {
+    "titleStart": "La diferencia entre mirar y",
+    "titleAccent": "entender",
+    "services": "Ver servicios",
+    "pause": "Pausar video de fondo",
+    "play": "Reproducir video de fondo"
+  },
+  "services": {
+    "title": "Qué puede entender tu cámara"
+  },
+  "why": {
+    "title": "Por qué elegir",
+    "detection": "Persona"
+  },
+  "form": {
+    "fullname": "Nombre completo",
+    "email": "Correo electrónico",
+    "phone": "Número de celular",
+    "company": "Empresa",
+    "jobtitle": "Cargo (opcional)",
+    "fullnameHint": "Daniel Paredes",
+    "emailHint": "tu@empresa.com",
+    "companyHint": "Nombre de tu empresa",
+    "jobtitleHint": "Gerente de operaciones",
+    "fullnameMissing": "Escribe tu nombre completo.",
+    "emailMissing": "Escribe tu correo.",
+    "emailInvalid": "Revisa el correo: falta el @ o el dominio.",
+    "phoneMissing": "Escribe tu número de celular.",
+    "phoneInvalid": "El celular tiene 8 dígitos y empieza con 6 o 7.",
+    "companyMissing": "Escribe el nombre de tu empresa.",
+    "sentTitle": "Solicitud enviada",
+    "sentText": "Te contactaremos para coordinar la demo.",
+    "sendAnother": "Enviar otra solicitud",
+    "failed": "No pudimos enviar tu solicitud. Revisa tu conexión y vuelve a intentarlo.",
+    "sending": "Enviando…"
+  },
+  "pricing": {
+    "title": "Estima tus costos",
+    "intro": "Tu factura mensual depende de las cámaras conectadas y los módulos de IA activos, sin costos ocultos.",
+    "numberLocale": "de-DE",
+    "modules": [
+      "OCR y Códigos",
+      "Clasificación",
+      "Intrusión",
+      "Robos/Abandono",
+      "Caídas",
+      "Análisis Personas"
+    ],
+    "defaultSchedule": "Horario por defecto",
+    "defaultScheduleHelp": "Define el tiempo base de monitoreo para tu red. Las detecciones de IA se realizarán únicamente durante este periodo para todas tus cámaras.",
+    "business": "Comercial (≤10h/día)",
+    "extended": "Extendido (11-18h/día)",
+    "always": "24/7 (Continuo)",
+    "discount": "{n}% Descuento.",
+    "noDiscount": "Sin Descuento.",
+    "cameras": "Configuración de cámaras",
+    "camerasHelp": "Añade las cámaras que tienes en tu negocio. Puedes personalizar el nivel de vigilancia y los comportamientos a detectar de forma individual según el área (ej. Entrada principal, Almacén, Cajas).",
+    "camera": "Cámara {n}",
+    "noModules": "Sin módulos",
+    "remove": "Eliminar",
+    "removeCamera": "Eliminar cámara {n}",
+    "schedule": "Horario de monitoreo",
+    "scheduleHelp": "Personaliza el horario de esta cámara si requiere un nivel de vigilancia distinto al resto de la red.",
+    "cameraSchedule": "Horario de la cámara {n}",
+    "useDefault": "Usar horario por defecto",
+    "activeModules": "Módulos activos",
+    "activeModulesHelp": "Elige qué eventos específicos o comportamientos deseas que esta cámara identifique automáticamente.",
+    "addCamera": "Añadir cámara",
+    "total": "Total mensual estimado",
+    "perMonth": "/ mes",
+    "breakdown": "Desglose de precios",
+    "subtotal": "Subtotal lista ({n} cám.)",
+    "volume": "Descuento por volumen",
+    "volumeApplied": "Descuento por volumen (-{n}%)",
+    "volumeNone": "0% (menos de 5 cám.)",
+    "scheduleDiscount": "Descuento por horarios (acumulado)",
+    "volumeTip": "Agrega hasta 5 cámaras para tu primer nivel de descuento por volumen.",
+    "volumeDone": "Tienes {n}% de descuento por volumen."
+  }
+}
