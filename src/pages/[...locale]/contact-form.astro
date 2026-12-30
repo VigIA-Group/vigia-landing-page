@@ -1,0 +1,13 @@
+---
+import ContactsSection from "../../components/contacts/ContactsSection.astro";
+import { localePaths, useContent } from "../../i18n";
+import Layout from "../../layouts/Layout.astro";
+
+export const getStaticPaths = localePaths;
+
+const { ui } = useContent(Astro.currentLocale);
+---
+
+<Layout {...ui.meta.contact}>
+  <ContactsSection heading="h1" />
+</Layout>

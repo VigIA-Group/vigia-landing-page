@@ -1,15 +1,16 @@
 import { useState, useMemo } from "react";
+import type { Ui } from "../../i18n";
 
 const RATE = 10.4;
 
-const MOD_LIST = [
-  { id: "01", label: "OCR y Códigos" },
-  { id: "02", label: "Clasificación" },
-  { id: "03", label: "Intrusión" },
-  { id: "04", label: "Robos/Abandono" },
-  { id: "05", label: "Caídas" },
-  { id: "06", label: "Análisis Personas" },
-];
+const MOD_IDS = ["01", "02", "03", "04", "05", "06"];
+
+/** Completa "{n}" en un texto traducido. */
+const fill = (text: string, n: number) => text.replace("{n}", String(n));
+
+interface Props {
+  t: Ui["pricing"];
+}
 
 type HorarioType = "c" | "e" | "247";
 type CamHorarioType = "global" | HorarioType;
@@ -20,7 +21,16 @@ interface Camera {
   horario: CamHorarioType;
 }
 
-export default function PricingCalculator() {
+export default function PricingCalculator({ t }: Props) {
+  // En español, separadores de Bolivia: miles con punto y decimales con coma
+  const amount = useMemo(
+    () =>
+      new Intl.NumberFormat(t.numberLocale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }),
+    [t.numberLocale],
+  );
   const [defaultHorario, setDefaultHorario] = useState<HorarioType>("c");
   const [currency, setCurrency] = useState<"bs" | "usd">("bs");
   const [nextId, setNextId] = useState(3);
@@ -85,10 +95,10 @@ export default function PricingCalculator() {
     };
   }, [cameras, defaultHorario]);
 
-  const formatPrice = (usdAmount: number) => {
-    if (currency === "usd") return `$${usdAmount.toFixed(2)}`;
-    return `Bs ${(usdAmount * RATE).toFixed(2)}`;
-  };
+  const formatPrice = (usdAmount: number) =>
+    currency === "usd"
+      ? `$${amount.format(usdAmount)}`
+      : `Bs ${amount.format(usdAmount * RATE)}`;
 
   const addCamera = () => {
     setCameras([...cameras, { id: nextId, mods: [], horario: "global" }]);
@@ -132,21 +142,10 @@ export default function PricingCalculator() {
   }) => (
     <div className="mb-4">
       <div className="flex items-center gap-2">
-        <div className="w-5 h-5 rounded-full bg-text/20 border border-text/30 flex items-center justify-center flex-shrink-0">
-          <svg width="12" height="12" viewBox="0 0 10 10" fill="none">
-            <path
-              d="M2 5L4 7L8 3"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
         <span className="text-base font-semibold text-text">{text}</span>
       </div>
       {description && (
-        <p className="mt-2 ml-7 text-sm text-muted font-normal leading-relaxed">
+        <p className="mt-1.5 text-sm text-muted font-normal leading-relaxed">
           {description}
         </p>
       )}
@@ -154,30 +153,31 @@ export default function PricingCalculator() {
   );
 
   return (
-    <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-16 items-start">
+    <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-20">
       <div className="flex flex-col w-full">
         <div className="mb-14">
           <SectionLabel
-            text="Horario por defecto"
-            description="Define el tiempo base de monitoreo para tu red. Las detecciones de IA se realizarán únicamente durante este periodo para todas tus cámaras."
+            text={t.defaultSchedule}
+            description={t.defaultScheduleHelp}
           />
-          <div className="relative ml-7">
+          <div className="relative">
             <select
+              aria-label={t.defaultSchedule}
               value={defaultHorario}
               onChange={(e) => setDefaultHorario(e.target.value as HorarioType)}
-              className="w-full px-5 py-3 text-base rounded-lg outline-none transition-colors bg-surface/20 text-text border border-text/30 focus:border-primary appearance-none cursor-pointer"
+              className="field cursor-pointer appearance-none !pr-10"
             >
               <option value="c" className="bg-surface text-text">
                 {" "}
-                Comercial (≤10h/día) — 15% Descuento.
+                {t.business} — {fill(t.discount, 15)}
               </option>
               <option value="e" className="bg-surface text-text">
                 {" "}
-                Extendido (11-18h/día) — 8% Descuento.
+                {t.extended} — {fill(t.discount, 8)}
               </option>
               <option value="247" className="bg-surface text-text">
                 {" "}
-                24/7 (Continuo) — Sin Descuento.
+                {t.always} — {t.noDiscount}
               </option>
             </select>
             <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-muted">
@@ -191,7 +191,7 @@ export default function PricingCalculator() {
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  strokeWidth={2.5}
+                  strokeWidth={1.5}
                   d="M19 9l-7 7-7-7"
                 />
               </svg>
@@ -200,14 +200,12 @@ export default function PricingCalculator() {
         </div>
 
         <div className="space-y-12">
-          <div className="mb-2 border-b border-text/10 pb-6">
-            <h3 className="text-2xl font-display font-semibold text-text mb-3">
-              Configuración de Cámaras
-            </h3>
+          <div className="mb-2 border-b border-border-strong pb-6">
+            <h2 className="mb-3 text-heading">
+              {t.cameras}
+            </h2>
             <p className="text-base text-muted font-normal leading-relaxed">
-              Añade las cámaras que tienes en tu negocio. Puedes personalizar el
-              nivel de vigilancia y los comportamientos a detectar de forma
-              individual según el área (ej. Entrada principal, Almacén, Cajas).
+              {t.camerasHelp}
             </p>
           </div>
 
@@ -218,21 +216,23 @@ export default function PricingCalculator() {
 
             return (
               <div key={cam.id} className="relative flex flex-col gap-8 pt-4">
-                <div className="flex items-center justify-between pb-3 border-b border-text/10">
+                <div className="flex items-center justify-between pb-3 border-b border-border-strong">
                   <div className="flex items-center gap-4">
-                    <h3 className="text-xl font-display font-medium text-text m-0">
-                      Cámara {index + 1}
+                    <h3 className="text-xl font-semibold">
+                      {fill(t.camera, index + 1)}
                     </h3>
-                    <span className="text-sm font-mono font-semibold text-primary/90 bg-primary/10 px-3 py-1 rounded-full">
+                    <span className="text-sm font-semibold tabular-nums text-muted">
                       {camDetails?.finalCamUsd === 0
-                        ? "(Sin módulos)"
+                        ? t.noModules
                         : formatPrice(camDetails?.finalCamUsd || 0)}
                     </span>
                   </div>
                   {cameras.length > 1 && (
                     <button
+                      type="button"
+                      aria-label={fill(t.removeCamera, index + 1)}
                       onClick={() => removeCamera(cam.id)}
-                      className="text-sm text-danger/80 hover:text-danger transition-colors font-semibold flex items-center gap-1.5"
+                      className="flex min-h-11 cursor-pointer items-center gap-1.5 text-sm font-semibold text-danger-light transition-colors duration-200 hover:text-text"
                     >
                       <svg
                         width="14"
@@ -244,22 +244,23 @@ export default function PricingCalculator() {
                         <path
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          strokeWidth={2.5}
+                          strokeWidth={1.5}
                           d="M6 18L18 6M6 6l12 12"
                         />
                       </svg>
-                      Eliminar
+                      {t.remove}
                     </button>
                   )}
                 </div>
 
                 <div>
                   <SectionLabel
-                    text="Horario de Monitoreo"
-                    description="Personaliza el horario de esta cámara si requiere un nivel de vigilancia distinto al resto de la red."
+                    text={t.schedule}
+                    description={t.scheduleHelp}
                   />
-                  <div className="relative ml-7">
+                  <div className="relative">
                     <select
+                      aria-label={fill(t.cameraSchedule, index + 1)}
                       value={cam.horario}
                       onChange={(e) =>
                         updateCameraHorario(
@@ -267,23 +268,23 @@ export default function PricingCalculator() {
                           e.target.value as CamHorarioType,
                         )
                       }
-                      className="w-full px-4 py-2.5 text-sm rounded-lg outline-none transition-colors bg-surface/20 text-text border border-text/30 focus:border-primary appearance-none cursor-pointer"
+                      className="field cursor-pointer appearance-none !pr-10"
                     >
                       <option value="global" className="bg-surface text-text">
                         {" "}
-                        Usar horario por defecto{" "}
+                        {t.useDefault}{" "}
                       </option>
                       <option value="c" className="bg-surface text-text">
                         {" "}
-                        Comercial (≤10h/día){" "}
+                        {t.business}{" "}
                       </option>
                       <option value="e" className="bg-surface text-text">
                         {" "}
-                        Extendido (11-18h/día){" "}
+                        {t.extended}{" "}
                       </option>
                       <option value="247" className="bg-surface text-text">
                         {" "}
-                        24/7 (Continuo){" "}
+                        {t.always}{" "}
                       </option>
                     </select>
                     <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted">
@@ -297,7 +298,7 @@ export default function PricingCalculator() {
                         <path
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          strokeWidth={2.5}
+                          strokeWidth={1.5}
                           d="M19 9l-7 7-7-7"
                         />
                       </svg>
@@ -307,23 +308,25 @@ export default function PricingCalculator() {
 
                 <div>
                   <SectionLabel
-                    text="Módulos Activos"
-                    description="Elige qué eventos específicos o comportamientos deseas que esta cámara identifique automáticamente."
+                    text={t.activeModules}
+                    description={t.activeModulesHelp}
                   />
-                  <div className="flex flex-wrap gap-2.5 ml-7">
-                    {MOD_LIST.map((mod) => {
-                      const isActive = cam.mods.includes(mod.id);
+                  <div className="flex flex-wrap gap-2.5">
+                    {MOD_IDS.map((modId, modIndex) => {
+                      const isActive = cam.mods.includes(modId);
                       return (
                         <button
-                          key={mod.id}
-                          onClick={() => toggleMod(cam.id, mod.id)}
-                          className={`px-4 py-1.5 text-sm rounded-lg border transition-all duration-200 ${
+                          key={modId}
+                          type="button"
+                          aria-pressed={isActive}
+                          onClick={() => toggleMod(cam.id, modId)}
+                          className={`min-h-11 cursor-pointer rounded-control border px-4 text-sm font-medium transition-colors duration-200 ${
                             isActive
-                              ? "bg-primary border-primary text-white font-medium"
-                              : "bg-transparent border-text/30 text-text hover:border-text/50 hover:text-text"
+                              ? "border-primary bg-primary text-on-primary"
+                              : "border-border-strong bg-transparent text-text hover:bg-surface-2"
                           }`}
                         >
-                          {mod.label}
+                          {t.modules[modIndex]}
                         </button>
                       );
                     })}
@@ -335,8 +338,9 @@ export default function PricingCalculator() {
         </div>
 
         <button
+          type="button"
           onClick={addCamera}
-          className="mt-12 py-2.5 px-6 rounded-full border-2 border-text/20 text-text/90 text-sm font-semibold hover:border-text/40 hover:bg-surface/50 transition-all self-start flex items-center gap-2.5"
+          className="btn btn-secondary mt-12 self-start"
         >
           <svg
             width="16"
@@ -344,85 +348,79 @@ export default function PricingCalculator() {
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.5"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
-          Añadir cámara
+          {t.addCamera}
         </button>
       </div>
 
       <div className="relative w-full lg:sticky lg:top-24 mt-8 lg:mt-0">
-        <div className="hidden lg:block absolute top-6 -right-6 bottom-[-1.5rem] left-6 border-2 border-text/10 rounded-2xl z-0 pointer-events-none"></div>
-
-        <div className="relative z-10 bg-text text-background rounded-2xl p-8 shadow-2xl flex flex-col items-start border border-text/20">
-          <span className="text-sm font-semibold uppercase tracking-[0.2em] text-background/60 mb-5">
-            Total Mensual Estimado
+        <div className="flex flex-col items-start rounded-panel border border-border-strong bg-surface p-5 md:p-7">
+          <span className="mb-4 font-semibold">
+            {t.total}
           </span>
 
-          <div className="flex items-baseline gap-1.5 mb-2">
-            <span className="text-5xl lg:text-6xl font-display font-bold tracking-tight text-background transition-all">
-              {currency === "usd" ? "$" : "Bs "}
-              {currency === "usd"
-                ? totals.finalTotalUsd.toFixed(2)
-                : totals.finalTotalBs.toFixed(2)}
+          <div className="mb-2 flex flex-wrap items-baseline gap-x-1.5">
+            <span className="text-4xl font-bold tracking-tight tabular-nums lg:text-5xl">
+              {formatPrice(totals.finalTotalUsd)}
             </span>
-            <span className="text-base font-medium text-background/70">
-              / mes
+            <span className="font-medium text-muted">
+              {t.perMonth}
             </span>
           </div>
 
-          <div className="w-full space-y-3.5 pt-6 mt-1 border-t border-background/15 text-[13px]">
-            <span className="block text-[11px] font-bold uppercase tracking-widest text-background/60 mb-3">
-              Desglose de Precios
+          <div className="w-full space-y-3.5 pt-6 mt-1 border-t border-border-strong text-sm">
+            <span className="mb-3 block font-semibold">
+              {t.breakdown}
             </span>
 
-            <div className="flex justify-between items-center text-background text-sm">
+            <div className="flex justify-between items-center text-sm text-text">
               <span className="font-medium">
-                Subtotal lista ({totals.numCameras} cám.)
+                {fill(t.subtotal, totals.numCameras)}
               </span>
-              <span className="font-mono font-semibold">
+              <span className="tabular-nums font-semibold">
                 {formatPrice(totals.subtotalListaUsd)}
               </span>
             </div>
 
             {totals.totalDescVolUsd > 0 ? (
-              <div className="flex justify-between items-center text-primary-dark font-semibold text-sm">
+              <div className="flex justify-between items-center font-semibold text-accent text-sm">
                 <span>
-                  Descuento por Volumen (-{totals.descVolPercent * 100}%)
+                  {fill(t.volumeApplied, totals.descVolPercent * 100)}
                 </span>
-                <span className="font-mono">
+                <span className="tabular-nums">
                   -{formatPrice(totals.totalDescVolUsd)}
                 </span>
               </div>
             ) : (
-              <div className="flex justify-between items-center text-background/60 text-xs">
-                <span>Descuento por Volumen</span>
-                <span>0% (menos de 5 cám.)</span>
+              <div className="flex justify-between items-center text-sm text-muted">
+                <span>{t.volume}</span>
+                <span>{t.volumeNone}</span>
               </div>
             )}
 
             {totals.totalDescHorUsd > 0 && (
-              <div className="flex justify-between items-center text-primary-dark font-semibold text-sm">
-                <span>Descuento por Horarios (Acumulado)</span>
-                <span className="font-mono">
+              <div className="flex justify-between items-center font-semibold text-accent text-sm">
+                <span>{t.scheduleDiscount}</span>
+                <span className="tabular-nums">
                   -{formatPrice(totals.totalDescHorUsd)}
                 </span>
               </div>
             )}
           </div>
 
-          <div className="mt-8 text-sm font-medium text-background/80 leading-relaxed max-w-[95%]">
+          <div className="mt-8 text-sm font-medium text-muted leading-relaxed max-w-[95%]">
             {totals.descVolPercent === 0 ? (
-              <span className="text-primary-dark font-semibold">
-                Agrega hasta 5 cámaras para tu primer nivel de descuento por
-                volumen.
+              <span className="font-semibold text-accent">
+                {t.volumeTip}
               </span>
             ) : (
-              `¡Excelente! Has alcanzado un ${totals.descVolPercent * 100}% de descuento por volumen.`
+              fill(t.volumeDone, totals.descVolPercent * 100)
             )}
           </div>
         </div>

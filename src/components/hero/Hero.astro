@@ -1,108 +1,138 @@
 ---
-import CompanyDb from "../../database/company.json";
-import type { Company } from "../../models/Company";
+import { getImage } from "astro:assets";
+import posterTall from "../../assets/hero/poster-tall.png";
+import posterWide from "../../assets/hero/poster-wide.png";
+import { useContent } from "../../i18n";
 import { LANDING_ROUTES } from "../../utils/path-builder/LandingRoutes";
 import ContactCallActionButton from "../contacts/ContactCallActionButton.astro";
+import Logo from "../navigation/Logo.astro";
 
-const company: Company = CompanyDb;
+const { ui, company, href } = useContent(Astro.currentLocale);
+const tall = await getImage({ src: posterTall, format: "webp", quality: 60 });
+const wide = await getImage({ src: posterWide, format: "webp", quality: 60 });
 ---
 
 <section
   id="hero"
-  class="relative w-full h-screen bg-background overflow-hidden"
+  data-scene
+  class="relative flex min-h-[34rem] h-svh flex-col justify-end overflow-clip bg-background"
 >
-  <video
-    id="hero-video"
-    class="absolute inset-0 w-full h-full object-cover object-top z-0"
-    muted
-    playsinline
-    data-videos={JSON.stringify(company.videos)}
-  >
-  </video>
-
-  <div class="absolute inset-0 z-10 pointer-events-none">
-    <div class="absolute inset-0 bg-background/25 hidden md:block"></div>
-    <div
-      class="absolute inset-0 bg-gradient-to-b from-background/70 via-transparent to-background/80"
-    >
-    </div>
-    <div
-      class="absolute inset-0 bg-gradient-to-r from-background/40 via-transparent to-background/40"
-    >
-    </div>
-
-    <div class="absolute inset-0 bg-background/80 md:hidden"></div>
+  <div data-depth style="--depth: -90px" class="absolute inset-x-0 -inset-y-24">
+    <picture>
+      <source media="(orientation: portrait)" srcset={tall.src} />
+      <img
+        src={wide.src}
+        width={posterWide.width}
+        height={posterWide.height}
+        alt=""
+        fetchpriority="high"
+        class="absolute inset-0 size-full object-cover"
+      />
+    </picture>
+    <video
+      id="hero-video"
+      class="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-700"
+      muted
+      loop
+      playsinline
+      preload="none"
+      aria-hidden="true"
+      tabindex="-1"
+      data-tall="/videos/hero-tall.mp4"
+      data-wide="/videos/hero-wide.mp4"></video>
   </div>
+  <div class="absolute inset-0 bg-veil"></div>
 
   <div
-    class="absolute z-20 bottom-2 md:bottom-6 left-6 md:left-[clamp(1.5rem,3vw,3rem)] right-6 md:right-[clamp(1.5rem,3vw,3rem)] flex flex-col md:flex-row items-start md:items-end justify-between gap-6 pointer-events-auto pb-4 md:pb-12"
+    class="page-gutter relative mx-auto flex w-full max-w-[90rem] flex-col gap-8 pb-8 pt-28 md:pb-14 lg:flex-row lg:items-end lg:justify-between"
   >
-    <div class="flex flex-col items-start justify-end gap-3 md:gap-4 max-w-2xl">
-      <img
-        src={company.logos.iconTitleRow}
-        alt={`Logo de ${company.name}`}
-        class="hero-logo w-48 md:w-56 lg:w-72 h-auto"
-      />
-
-      <p
-        class="hero-slogan text-xl md:text-3xl lg:text-5xl font-semibold leading-[0.90] text-text/90 m-0 tracking-tight text-left"
-      >
-        La diferencia entre mirar y
-        <strong class="text-[var(--color-primary)]">entender</strong>
-      </p>
-
-      <p
-        class="hero-description text-base md:text-lg font-normal leading-relaxed m-0 text-left max-w-[500px]"
-      >
-        {company.shortDescription}
-      </p>
+    <div class="flex max-w-4xl flex-col gap-5 md:gap-7">
+      <div id="hero-logo">
+        <Logo
+          alt={company.name}
+          width={640}
+          loading="eager"
+          class="h-auto w-48 md:w-60 lg:w-72"
+        />
+      </div>
+      <h1 class="text-hero">
+        {ui.hero.titleStart}{" "}<span class="text-primary">{ui.hero.titleAccent}</span>
+      </h1>
+      <p class="max-w-xl text-lead text-text">{company.shortDescription}</p>
+      <div class="flex flex-wrap gap-3">
+        <ContactCallActionButton redirectionLink={LANDING_ROUTES.contacts} />
+        <a href={href(LANDING_ROUTES.services)} class="btn btn-secondary">
+          {ui.hero.services}
+        </a>
+      </div>
     </div>
 
-    <div class="hero-cta flex-shrink-0 mt-2 md:mt-0">
-      <ContactCallActionButton
-        size="lg"
-        redirectionLink={LANDING_ROUTES.contacts}
-      />
-    </div>
+    <button
+      id="hero-video-toggle"
+      type="button"
+      hidden
+      aria-label={ui.hero.pause}
+      data-pause={ui.hero.pause}
+      data-play={ui.hero.play}
+      class="btn btn-secondary absolute right-5 top-20 size-11 px-0 md:right-10 lg:static"
+    >
+      <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path data-icon="pause" d="M9 5v14M15 5v14"></path>
+        <path data-icon="play" class="hidden" d="M7 5l12 7-12 7z"></path>
+      </svg>
+    </button>
   </div>
-
-  <script>
-    import gsap from "gsap";
-
-    document.addEventListener("DOMContentLoaded", () => {
-      // Lógica del Video
-      const videoEl = document.getElementById("hero-video") as HTMLVideoElement;
-      if (videoEl) {
-        const videos: string[] = JSON.parse(videoEl.dataset.videos || "[]");
-        let currentVideoIndex = 0;
-
-        if (videos.length > 0) {
-          videoEl.src = videos[currentVideoIndex];
-          videoEl.playbackRate = 1;
-          videoEl.play().catch((e) => console.warn("Autoplay bloqueado:", e));
-
-          videoEl.addEventListener("ended", () => {
-            currentVideoIndex = (currentVideoIndex + 1) % videos.length;
-            videoEl.src = videos[currentVideoIndex];
-            videoEl.play();
-          });
-        }
-      }
-
-      // Lógica de Animación GSAP Unificada
-      gsap.set(
-        [".hero-logo", ".hero-slogan", ".hero-description", ".hero-cta"],
-        { y: 20, opacity: 0, visibility: "visible" },
-      );
-
-      const tl = gsap.timeline({
-        defaults: { ease: "power3.out", duration: 1.2 },
-      });
-
-      tl.to(".hero-logo", { y: 0, opacity: 1, duration: 1.2, delay: 0.2 })
-        .to(".hero-slogan", { y: 0, opacity: 1, duration: 1.2 }, "-=1")
-        .to(".hero-description", { y: 0, opacity: 1, duration: 1.2 }, "-=1")
-        .to(".hero-cta", { y: 0, opacity: 1, duration: 1.0 }, "-=0.9");
-    });
-  </script>
 </section>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>("#hero-video");
+  const toggle = document.querySelector<HTMLButtonElement>("#hero-video-toggle");
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection;
+  const still =
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    connection?.saveData;
+
+  // El póster es la primera imagen; el video llega después de la carga.
+  if (video && toggle && !still) {
+    let pausedByUser = false;
+    const play = () => void video.play().catch(() => {});
+
+    const start = () => {
+      const portrait = matchMedia("(orientation: portrait)").matches;
+      video.src = (portrait ? video.dataset.tall : video.dataset.wide)!;
+      video.addEventListener(
+        "playing",
+        () => {
+          video.classList.remove("opacity-0");
+          toggle.hidden = false;
+        },
+        { once: true },
+      );
+      new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) video.pause();
+        else if (!pausedByUser) play();
+      }).observe(video);
+    };
+
+    toggle.addEventListener("click", () => {
+      pausedByUser = !video.paused;
+      if (pausedByUser) video.pause();
+      else play();
+      toggle.setAttribute(
+        "aria-label",
+        (pausedByUser ? toggle.dataset.play : toggle.dataset.pause)!,
+      );
+      toggle
+        .querySelector('[data-icon="pause"]')
+        ?.classList.toggle("hidden", pausedByUser);
+      toggle
+        .querySelector('[data-icon="play"]')
+        ?.classList.toggle("hidden", !pausedByUser);
+    });
+
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+  }
+</script>

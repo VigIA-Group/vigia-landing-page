@@ -1,0 +1,32 @@
+---
+/** Logo horizontal con la versión que corresponde a cada tema. */
+import { Image } from "astro:assets";
+import dark from "../../assets/logos/dark/horizontal_logo.png";
+import light from "../../assets/logos/light/horizontal_logo.png";
+
+interface Props {
+  alt: string;
+  width: number;
+  loading?: "eager" | "lazy";
+  class?: string;
+}
+
+const { alt, width, loading = "lazy", class: className } = Astro.props;
+---
+
+<Image
+  src={dark}
+  {alt}
+  {width}
+  {loading}
+  quality={90}
+  class:list={["only-dark", className]}
+/>
+<Image
+  src={light}
+  {alt}
+  {width}
+  {loading}
+  quality={90}
+  class:list={["only-light", className]}
+/>

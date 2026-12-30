@@ -1,39 +1,39 @@
 ---
-import CompanyDb from "../../database/company.json";
-import Bell from "../../icons/Bell.astro";
-import Camera from "../../icons/Camera.astro";
-import Puzzle from "../../icons/Puzzle.astro";
-// Asegúrate de que la ruta del JSON sea correcta según tu estructura
-const { whyToUse } = CompanyDb;
+import { useContent } from "../../i18n";
+import IsoScene from "./IsoScene.astro";
+
+const { ui, company } = useContent(Astro.currentLocale);
+
+/* En escritorio las escenas suben en escalera, sobre el mismo eje isométrico */
+const STEPS = ["", "lg:-mt-24", "lg:-mt-48"];
 ---
 
-<section class="bg-background text-text py-20 px-6" id="why-us">
-  <div class="max-w-7xl mx-auto">
-    <h2 class="text-5xl md:text-6xl font-medium mb-16 tracking-tight">
-      ¿Por qué elegir Vig<strong class="text-[var(--color-primary)]">IA</strong
-      >?
+<section
+  id="why-us"
+  aria-labelledby="why-title"
+  class="relative overflow-clip border-t border-border bg-band"
+>
+  <div class="page-gutter mx-auto max-w-[90rem] py-16 md:py-24 lg:py-32">
+    <h2 id="why-title" class="max-w-[9ch] text-chapter">
+      {ui.why.title}{" "}<span class="whitespace-nowrap" translate="no">VigIA</span>
     </h2>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+    <ul class="mt-12 grid gap-16 lg:mt-20 lg:grid-cols-3 lg:gap-10 xl:gap-14">
       {
-        whyToUse.map((item) => (
-          <div class="flex flex-col gap-4">
-            <div class="text-2xl mb-2">
-              {item.icon === "camera" ? (
-                <Camera />
-              ) : item.icon === "bell" ? (
-                <Bell />
-              ) : (
-                <Puzzle />
-              )}
+        company.whyToUse.map(({ reason, description, icon }, index) => (
+          <li
+            class:list={[
+              "grid items-center gap-6 md:grid-cols-2 md:gap-10 lg:flex lg:flex-col lg:items-stretch lg:gap-8",
+              STEPS[index],
+            ]}
+          >
+            <IsoScene name={icon} tag={ui.why.detection} class="mx-auto h-auto w-full max-w-md" />
+            <div class="flex flex-col gap-2">
+              <h3 class="text-xl font-semibold">{reason}</h3>
+              <p class="max-w-prose leading-relaxed text-muted">{description}</p>
             </div>
-
-            <h3 class="text-xl font-semibold leading-snug">{item.reason}</h3>
-
-            <p class="text-muted text-lg leading-relaxed">{item.description}</p>
-          </div>
+          </li>
         ))
       }
-    </div>
+    </ul>
   </div>
 </section>

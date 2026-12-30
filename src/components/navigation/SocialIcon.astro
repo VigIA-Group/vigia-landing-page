@@ -1,0 +1,22 @@
+---
+import Facebook from "../../icons/Facebook.astro";
+import Instagram from "../../icons/Instagram.astro";
+import LinkedIn from "../../icons/LinkedIn.astro";
+import Tiktok from "../../icons/Tiktok.astro";
+
+interface Props {
+  name: string;
+}
+
+const icons = {
+  linkedin: LinkedIn,
+  instagram: Instagram,
+  tiktok: Tiktok,
+  facebook: Facebook,
+};
+const Icon = icons[Astro.props.name as keyof typeof icons];
+---
+
+<span class="inline-flex size-4 shrink-0" aria-hidden="true">
+  {Icon && <Icon />}
+</span>

@@ -1,181 +1,409 @@
-@import url("https://fonts.googleapis.com/css2?family=Blinker:wght@100;200;300;400;600;700;800;900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
-
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
 @import "tailwindcss";
 
+/*
+ * VigIA Design System. El tema oscuro vive en @theme y el claro lo redefine
+ * en [data-theme="light"], con los valores de vigia-frontend/src/global.css.
+ * Fuente: tokens del artifact "VigIA Design System" (extraídos de vigia-frontend).
+ * Este archivo es la única fuente de estilos: los componentes usan clases de
+ * token (bg-surface, text-muted, rounded-control) y nunca valores sueltos.
+ * Marca: un solo acento azul, sin gradientes, sin brillos, sin píldoras.
+ * Única diferencia con la app: radios más suaves (ver --radius-*).
+ */
 @theme {
-  /* =========================
-   * BRAND COLORS
-   * ========================= */
+  --color-background: #050e1d;
+  --color-surface: #0b162b;
+  --color-surface-2: #111f3a;
+  --color-surface-card: #0e1f38;
 
-  /* Primary */
+  /* Banda de sección, relleno de campos y velo sobre el video del hero */
+  --color-band: #0b162b;
+  --color-field: #111f3a;
+  --color-veil: rgb(5 14 29 / 0.7);
+
+  --color-text: #ffffff;
+  --color-muted: #b8c5d9;
+  --color-subtle: #6b7c95;
+
+  --color-border: rgb(184 197 217 / 0.1);
+  --color-border-strong: rgb(184 197 217 / 0.18);
+
   --color-primary: #056efa;
   --color-primary-dark: #0a4ce8;
   --color-primary-accent: #02209a;
   --color-tertiary: #2198f4;
+  --color-on-primary: #ffffff;
+  /* Azul para texto e íconos: tertiary no alcanza contraste sobre blanco */
+  --color-accent: #2198f4;
 
-  /* =========================
-   * DARK MODE (DEFAULT)
-   * ========================= */
-
-  --color-background: #050e1d;
-  --color-surface: #0b162b;
-  --color-surface-2: #111f3a;
-
-  --color-text: #ffffff;
-  --color-muted: #b8c5d9;
-
-  /* =========================
-   * GRADIENTS
-   * ========================= */
-  --gradient-brand-text: linear-gradient(
-    90deg,
-    var(--color-primary-dark) 0%,
-    var(--color-primary) 55%,
-    var(--color-tertiary) 100%
-  );
-
-  /* States */
   --color-danger: #ef4444;
   --color-danger-light: #f87171;
+  --color-danger-soft: rgb(239 68 68 / 0.14);
+  --color-success: #10b981;
+  --color-success-soft: rgb(16 185 129 / 0.14);
 
-  /* Typography */
-  --font-sans: "Plus Jakarta Sans", sans-serif;
-  --font-display: "Plus Jakarta Sans", sans-serif;
-}
+  /*
+   * La app usa 3/4/6px. La landing los suaviza a propósito para no sentirse
+   * tan cuadrada; stage es para las superficies a todo el ancho.
+   */
+  --radius-control: 8px;
+  --radius-panel: 14px;
+  --radius-overlay: 16px;
+  --radius-stage: 28px;
 
-/* LIGHT */
-/* 
-@theme {
-  --color-primary: #3b82f6;
-  --color-primary-dark: #1e40af;
+  --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.35);
 
-  --color-background: #ffffff;
-  --color-surface: #f8fafc;
-  --color-surface-2: #f1f5f9;
+  --spacing-touch: 44px;
 
-  --color-text: #0f172a;
-  --color-muted: #64748b;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
 
-  --color-danger: #dc2626;
-  --color-danger-light: #ef4444;
-
-  --font-sans: "Inter", sans-serif;
-  --font-display: "Blinker", sans-serif;
-}
-*/
-
-html {
-  scroll-behavior: auto;
+  /*
+   * Extensión editorial para la landing. La escala de la app termina en
+   * display 32px; aquí continúa hacia arriba, fluida y con la misma familia.
+   */
+  --text-hero: clamp(2.25rem, 1.5rem + 3.3vw, 4.25rem);
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.03em;
+  --text-hero--font-weight: 800;
+  --text-chapter: clamp(2.125rem, 1.5rem + 2.7vw, 3.75rem);
+  --text-chapter--line-height: 1.06;
+  --text-chapter--letter-spacing: -0.025em;
+  --text-chapter--font-weight: 700;
+  --text-stage: clamp(2.5rem, 1.4rem + 4.6vw, 5.75rem);
+  --text-stage--line-height: 1.02;
+  --text-stage--letter-spacing: -0.03em;
+  --text-stage--font-weight: 800;
+  --text-heading: clamp(1.5rem, 1.25rem + 1.1vw, 2.125rem);
+  --text-heading--line-height: 1.18;
+  --text-heading--letter-spacing: -0.015em;
+  --text-heading--font-weight: 600;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.6;
 }
 
 @layer base {
+  [data-theme="light"] {
+    color-scheme: light;
+    --color-background: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-2: #f3f4f6;
+    --color-surface-card: #ffffff;
+    --color-band: #f3f4f6;
+    --color-field: #ffffff;
+    --color-text: #0f172a;
+    --color-muted: #475569;
+    --color-subtle: #64748b;
+    --color-border: #e2e8f0;
+    --color-border-strong: #cbd5e1;
+    --color-primary-dark: #0058be;
+    --color-accent: #0058be;
+    --color-danger-light: #ba1a1a;
+    --color-danger-soft: #fdecec;
+    --shadow-overlay: 0 8px 32px rgb(15 23 42 / 0.14);
+  }
+
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: var(--color-background);
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
+    margin: 0;
     background-color: var(--color-background);
     color: var(--color-text);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    /* clip y no hidden: hidden crearía otro contenedor de scroll */
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  a,
+  button,
+  select,
+  input {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
-.cta-gradient {
-  background: linear-gradient(135deg, #02209a, #0a4ce8, #056efa, #2198f4);
-
-  background-size: 200% 200%;
-
-  animation:
-    gradient-flow 6s ease infinite,
-    pulse-glow 4s ease-in-out infinite;
-
-  color: white;
-}
-
-@keyframes gradient-flow {
-  0% {
-    background-position: 0% 50%;
+@utility page-gutter {
+  padding-inline: max(1.25rem, env(safe-area-inset-left));
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
   }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
+  @media (width >= 80rem) {
+    padding-inline: 4rem;
   }
 }
 
-@keyframes pulse-glow {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 0 rgba(5, 110, 250, 0.4),
-      0 8px 20px rgba(2, 32, 154, 0.25);
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--spacing-touch);
+    padding-inline: 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .btn-primary:hover,
+  .btn-primary:active {
+    background-color: var(--color-primary-dark);
+  }
+  .btn-secondary {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+  .btn-secondary:hover,
+  .btn-secondary:active {
+    background-color: var(--color-surface-2);
+  }
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
-  50% {
-    box-shadow:
-      0 0 0 10px rgba(5, 110, 250, 0),
-      0 12px 30px rgba(33, 152, 244, 0.4);
+  /*
+   * Sobre el video del hero siempre se usan los colores oscuros, también en
+   * modo claro: velo parejo y texto blanco, sin manchas sobre la imagen.
+   * El menú los comparte hasta que el scroll le da fondo propio.
+   */
+  [data-theme="light"] :is(#hero, #site-nav[data-over-video]:not([data-scrolled])) {
+    color-scheme: dark;
+    --color-background: #050e1d;
+    --color-surface: #0b162b;
+    --color-surface-2: #111f3a;
+    --color-text: #ffffff;
+    --color-muted: #b8c5d9;
+    --color-border: rgb(184 197 217 / 0.1);
+    --color-border-strong: rgb(184 197 217 / 0.18);
+    --color-primary-dark: #0a4ce8;
+    --color-accent: #2198f4;
+    color: var(--color-text);
+  }
+
+  .field {
+    width: 100%;
+    min-height: var(--spacing-touch);
+    padding-inline: 0.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background-color: var(--color-field);
+    color: var(--color-text);
+    /* 16px evita el zoom automático de iOS al enfocar */
+    font-size: 1rem;
+  }
+  .field::placeholder {
+    color: var(--color-subtle);
+  }
+  .field:focus-visible {
+    outline: 1px solid var(--color-primary);
+    outline-offset: 0;
+    border-color: var(--color-primary);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-danger);
   }
 }
 
-.cta-gradient-form {
-  background: linear-gradient(135deg, #02209a, #0a4ce8, #056efa, #2198f4);
-  background-size: 200% 200%;
-  animation:
-    gradient-flow 6s ease infinite,
-    pulse-glow-form 4s ease-in-out infinite;
-  color: white;
-  cursor: pointer;
+/*
+ * Parallax ligado al scroll, nativo del navegador (sin JavaScript).
+ * Corre en el compositor y nunca retiene ni desvía el scroll. En navegadores
+ * sin soporte, o con "reducir movimiento", el contenido queda estático.
+ *
+ *   data-scene            define la línea de tiempo (el bloque que cruza la pantalla)
+ *   data-depth            capa que se desplaza --depth hacia abajo y hacia arriba
+ *   --depth-sm            recorrido en pantallas chicas (por defecto, 45% de --depth)
+ *   valores positivos     la capa sube más rápido que el texto: se siente cerca
+ *   valores negativos     la capa se retrasa: se siente lejos
+ */
+@supports (animation-timeline: view()) and (animation-range: cover) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scene] {
+      view-timeline: --scene block;
+    }
+    [data-depth] {
+      --travel: var(--depth-sm, calc(var(--depth, 0px) * 0.45));
+      animation: depth-drift linear both;
+      animation-timeline: --scene;
+      animation-range: cover;
+      will-change: transform;
+    }
+    @media (width >= 64rem) {
+      [data-depth] {
+        --travel: var(--depth, 0px);
+      }
+    }
+    @keyframes depth-drift {
+      from {
+        transform: translate3d(0, var(--travel), 0);
+      }
+      to {
+        transform: translate3d(0, calc(var(--travel) * -1), 0);
+      }
+    }
+
+    /* Captura más alta que su ventana: el scroll de la página la recorre */
+    [data-pan] {
+      animation: pan-screen linear both;
+      animation-timeline: --scene;
+      animation-range: entry 60% exit 40%;
+      will-change: transform;
+    }
+    @keyframes pan-screen {
+      from {
+        transform: translate3d(0, 6%, 0);
+      }
+      to {
+        transform: translate3d(0, -34%, 0);
+      }
+    }
+
+    /* Foto de apertura: se asienta mientras entra */
+    [data-settle] {
+      animation: settle linear both;
+      animation-timeline: --scene;
+      animation-range: cover;
+      will-change: transform;
+    }
+    @keyframes settle {
+      from {
+        transform: translate3d(0, -7%, 0) scale(1.18);
+      }
+      to {
+        transform: translate3d(0, 7%, 0) scale(1.18);
+      }
+    }
+
+    /*
+     * Apertura de servicio en escritorio. Dos tramos encadenados: al entrar,
+     * foto y texto llegan a distinta velocidad; al quedar fija, los módulos la
+     * cubren mientras el texto se adelanta y la foto se queda atrás.
+     */
+    @media (width >= 64rem) and (height >= 40rem) {
+      [data-chapter] {
+        view-timeline: --chapter block;
+      }
+      [data-opening] {
+        --in: 0px;
+        --out: 0px;
+        animation:
+          opening-in linear both,
+          opening-out linear forwards;
+        animation-timeline: --chapter, --chapter;
+        animation-range:
+          entry 0% entry 100%,
+          contain 0% contain 100vh;
+        will-change: transform;
+      }
+      [data-opening="photo"] {
+        --in: -10vh;
+        --out: -8vh;
+      }
+      [data-opening="text"] {
+        --in: 34vh;
+        --out: -46vh;
+      }
+      [data-opening="photo"] [data-settle] {
+        animation-timeline: --chapter;
+        animation-range: entry 0% contain 100vh;
+      }
+      @keyframes opening-in {
+        from {
+          transform: translate3d(0, var(--in), 0);
+        }
+        to {
+          transform: none;
+        }
+      }
+      @keyframes opening-out {
+        from {
+          transform: none;
+        }
+        to {
+          transform: translate3d(0, var(--out), 0);
+        }
+      }
+    }
+  }
 }
 
-@keyframes pulse-glow-form {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 0 rgba(5, 110, 250, 0.15),
-      0 2px 8px rgba(2, 32, 154, 0.12);
-  }
-
-  50% {
-    box-shadow:
-      0 0 0 4px rgba(5, 110, 250, 0),
-      0 4px 12px rgba(33, 152, 244, 0.18);
-  }
+/* Recursos con una versión por tema, como el logo */
+[data-theme="light"] .only-dark:not(#hero *),
+[data-theme="light"] #hero .only-light,
+:root:not([data-theme="light"]) .only-light {
+  display: none;
 }
 
-.text-gradient-brand {
-  background-image: var(--gradient-brand-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  display: inline-block;
+/*
+ * Cambio de tema: el tema nuevo se abre como el iris de un lente desde el botón,
+ * con un aro azul en el borde. ThemeToggle anima --iris (el radio); el aro es el
+ * fondo del grupo, que asoma entre la captura vieja y la nueva.
+ */
+@property --iris {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
 }
-
-@keyframes text-gradient-flow {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+::view-transition-group(root) {
+  animation: none;
+  background-color: var(--color-primary);
 }
-
-.text-gradient-brand-animated {
-  background-image: linear-gradient(
-    90deg,
-    var(--color-primary-dark) 0%,
-    var(--color-primary) 22%,
-    #ffffff 48%,
-    var(--color-primary-dark) 100%
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  mask-image: radial-gradient(
+    circle at var(--iris-x, 50%) var(--iris-y, 0%),
+    transparent calc(var(--iris) + 5px),
+    #000 calc(var(--iris) + 6px)
   );
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  display: inline-block;
-  animation: text-gradient-flow 7s ease-in-out infinite;
-  will-change: background-position;
+}
+::view-transition-new(root) {
+  clip-path: circle(var(--iris) at var(--iris-x, 50%) var(--iris-y, 0%));
+}
+/* Sin esto cada elemento anima su color por su cuenta debajo del iris */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
 }

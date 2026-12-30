@@ -1,0 +1,26 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Página no encontrada | VigIA"
+  description="La página que buscas no existe o cambió de dirección."
+  noindex
+>
+  <section
+    class="page-gutter mx-auto flex min-h-[80svh] max-w-[90rem] flex-col justify-center gap-6 pt-24"
+  >
+    <h1 class="text-chapter">Esta cámara no encuentra nada</h1>
+    <p class="max-w-xl text-lead text-muted">
+      La página no existe o cambió de dirección.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <a href="/" class="btn btn-primary">Volver al inicio</a>
+      <a href="/#services" class="btn btn-secondary">Ver servicios</a>
+    </div>
+    <p lang="en" class="text-muted">
+      This page does not exist or has moved.
+      <a href="/en/" class="font-semibold text-accent underline">Go to the English home page</a>
+    </p>
+  </section>
+</Layout>
